@@ -168,6 +168,58 @@ begin
 	f1
 end
 
+# ╔═╡ 64ba62e8-2f1f-473f-b0c2-999d328cc2f8
+md" #### Julia code snippet 5.53"
+
+# ╔═╡ c2afc764-88f6-4912-ba75-1c17fb5e84c8
+md" Assign each species to one of 4 \"houses\" (Gryffindor, Hufflepuff, Ravenclaw and Slytherin), 8 per house. Julia's random numbers differ from R's, so the houses differ from the book's."
+
+# ╔═╡ 36d2c4db-cc9d-4d58-8f71-d963488ae2c3
+begin
+	Random.seed!(63)
+	milk.house = shuffle(repeat(1:4; inner = 8))[1:nrow(milk)]
+	countmap(milk.house)
+end
+
+# ╔═╡ 04cf4407-dc57-46bf-b1ec-ac66dbaa76b7
+md" #### Julia code snippet 5.54"
+
+# ╔═╡ 77b39208-9984-4ef7-adcc-7fa607175d64
+stan5_10 = "
+data {
+    int N;
+    vector[N] K;
+    array[N] int clade_id;
+    array[N] int house;
+}
+parameters {
+    vector[4] a;
+    vector[4] h;
+    real<lower=0> sigma;
+}
+model {
+    a ~ normal(0, 0.5);
+    h ~ normal(0, 0.5);
+    sigma ~ exponential(1);
+    K ~ normal(a[clade_id] + h[house], sigma);
+}
+";
+
+# ╔═╡ 7f1de30d-e962-442b-bc1a-236511d1ab51
+begin
+	data5_10 = (N = nrow(milk), K = milk.kcal_per_g_s, clade_id = milk.clade_id, house = milk.house)
+	m5_10s = StanModel("m5.10s", stan5_10)
+	fit5_10s = stan(m5_10s, Sample(); data = data5_10, seed = 1)
+	fit_summary(fit5_10s, [:a, :h, :sigma])
+end
+
+# ╔═╡ 24c1bc46-761c-4a29-891f-867213363188
+begin
+	(s2, f2) = plot_model_coef([fit5_10s], [Symbol.("a.", 1:4); Symbol.("h.", 1:4)];
+		title = "m5.10: clade (a) and house (h) coefficients")
+	f2
+end
+
 # ╔═╡ Cell order:
 # ╟─87ec8a7a-38c5-4f1b-a187-56471f61ac01
 # ╠═0217d8d6-fad5-41df-94e3-8f7dc3883f89
@@ -189,3 +241,10 @@ end
 # ╠═4a28fb97-7a9b-4e08-9c05-73809bc30ef3
 # ╠═9dbbb2fb-0ad6-4f99-a2aa-a4395f8ebc6e
 # ╠═39ca9bf6-11ec-4fe0-ae6e-4207f695e43f
+# ╟─64ba62e8-2f1f-473f-b0c2-999d328cc2f8
+# ╟─c2afc764-88f6-4912-ba75-1c17fb5e84c8
+# ╠═36d2c4db-cc9d-4d58-8f71-d963488ae2c3
+# ╟─04cf4407-dc57-46bf-b1ec-ac66dbaa76b7
+# ╠═77b39208-9984-4ef7-adcc-7fa607175d64
+# ╠═7f1de30d-e962-442b-bc1a-236511d1ab51
+# ╠═24c1bc46-761c-4a29-891f-867213363188

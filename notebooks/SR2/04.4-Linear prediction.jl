@@ -249,6 +249,271 @@ let
 	end
 end
 
+# ╔═╡ ddb36e05-9bb1-40eb-8292-042a3560054e
+md" ## 4.4.2 - Finding the posterior distribution."
+
+# ╔═╡ d37c0497-ffef-424b-a613-22c919060ede
+md" #### Julia code snippet 4.42"
+
+# ╔═╡ a643515e-7b2b-456c-82e7-739bc945a1fb
+stan4_3 = "
+data {
+    int N;
+    vector[N] weight;
+    vector[N] height;
+    real xbar;
+}
+parameters {
+    real a;
+    real<lower=0> b;
+    real<lower=0, upper=50> sigma;
+}
+model {
+    a ~ normal(178, 20);
+    b ~ lognormal(0, 1);
+    sigma ~ uniform(0, 50);
+    height ~ normal(a + b * (weight - xbar), sigma);
+}
+";
+
+# ╔═╡ 76769598-5f3c-42d1-b31f-737942ceafed
+begin
+	xbar = mean(d2.weight)
+	data4_3 = (N = nrow(d2), weight = d2.weight, height = d2.height, xbar = xbar)
+	m4_3s = StanModel("m4.3s", stan4_3)
+	init4_3 = (a = 178.0, b = 1.0, sigma = 10.0)
+	q4_3s = quap(m4_3s; data = data4_3, seed = 1, init = init4_3)
+end
+
+# ╔═╡ 10e2be36-3ca9-4cd8-9bae-69d8944ac83e
+md" #### Julia code snippet 4.43"
+
+# ╔═╡ 3cf916cd-b9f2-4491-a1a8-2479d6320988
+md" The same model with `log_b` as parameter. `exp(log_b)` has the same posterior as `b` above."
+
+# ╔═╡ 4fa71402-02fb-4bb6-bc2d-d13fcbec5225
+let
+	stan4_3b = "
+	data { int N; vector[N] weight; vector[N] height; real xbar; }
+	parameters { real a; real log_b; real<lower=0, upper=50> sigma; }
+	model {
+	    a ~ normal(178, 20);
+	    log_b ~ normal(0, 1);
+	    sigma ~ uniform(0, 50);
+	    height ~ normal(a + exp(log_b) * (weight - xbar), sigma);
+	}"
+	q = quap("m4.3b", stan4_3b; data = data4_3, seed = 1, init = (a = 178.0, log_b = 0.0, sigma = 10.0))
+	post = posterior_df(q)
+	post.b = exp.(post.log_b)
+	model_summary(post, [:a, :log_b, :b, :sigma])
+end
+
+# ╔═╡ ca1a7de6-3ad0-49b0-8975-54ecc3003cd9
+md" ## 4.4.3 - Interpreting the posterior distribution."
+
+# ╔═╡ 3a50d8c9-c13f-4168-b1d5-2cf6d5bdf7ea
+md" #### Julia code snippet 4.44"
+
+# ╔═╡ 487db3c0-73ec-4eb3-a138-a562c69c7a40
+begin
+	post4_3s = posterior_df(q4_3s)
+	model_summary(post4_3s, [:a, :b, :sigma])
+end
+
+# ╔═╡ c46adef2-0a18-410b-bcd8-034d2c963632
+md" #### Julia code snippet 4.45"
+
+# ╔═╡ fb1a903f-c213-4d0d-8c66-006960e68eae
+round.(q4_3s.vcov; digits = 3)
+
+# ╔═╡ 5a5727f7-5f4c-4e9b-9d36-76148674cde3
+md" #### Julia code snippet 4.46"
+
+# ╔═╡ 5455ce0a-8848-4072-b3f2-dbd7cacf5f55
+let
+	f = Figure(; size = default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel = "weight [kg]", ylabel = "height [cm]", title = "Posterior mean line of m4.3")
+	scatter!(d2.weight, d2.height)
+	x = range(extrema(d2.weight)...; length = 50)
+	lines!(x, mean(post4_3s.a) .+ mean(post4_3s.b) .* (x .- xbar); color = :black)
+	f
+end
+
+# ╔═╡ 01b0acf9-a94e-4c06-842c-d8f7aa20ee5b
+md" #### Julia code snippet 4.47"
+
+# ╔═╡ 71890b75-4fe9-4f77-8ec9-cb35680c54bd
+first(post4_3s, 5)
+
+# ╔═╡ c32d5af2-c435-4c9a-9e92-e7b5db8f6fcc
+md" #### Julia code snippets 4.48 and 4.49"
+
+# ╔═╡ 9aa95a9c-b56c-4f79-985b-f4f273ca0450
+md" 20 lines from the posterior, fitted to the first N people."
+
+# ╔═╡ 8d5d322f-edc8-470f-9e69-26ddb9b4a233
+let
+	f = Figure(; size = default_figure_resolution)
+	for (i, N) in enumerate([10, 50, 150, 352])
+		dN = d2[1:N, :]
+		xbarN = mean(dN.weight)
+		data = (N = N, weight = dN.weight, height = dN.height, xbar = xbarN)
+		post = posterior_df(quap(m4_3s; data, seed = 1, draws = 20, init = init4_3))
+		ax = Axis(f[fldmod1(i, 2)...]; title = "N = $N", xlabel = "weight [kg]", ylabel = "height [cm]")
+		xlims!(ax, extrema(d2.weight)...)
+		ylims!(ax, extrema(d2.height)...)
+		scatter!(dN.weight, dN.height)
+		x = range(extrema(d2.weight)...; length = 2)
+		for r in eachrow(post)
+			lines!(x, r.a .+ r.b .* (x .- xbarN); color = (:black, 0.3))
+		end
+	end
+	f
+end
+
+# ╔═╡ 36fbd183-8295-4e6a-866a-de4bfe649b72
+md" #### Julia code snippet 4.50"
+
+# ╔═╡ e338e6c2-fd82-4ecd-b60c-cdd1b63da0aa
+mu_at_50 = post4_3s.a .+ post4_3s.b .* (50 - xbar);
+
+# ╔═╡ 8d442660-4f2f-4e2b-a480-026b5448d700
+md" #### Julia code snippet 4.51"
+
+# ╔═╡ 1870e25b-fdb2-40e0-94c7-3afeefb15f19
+let
+	f = Figure(; size = default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel = "mu | weight = 50", ylabel = "density")
+	density!(mu_at_50)
+	f
+end
+
+# ╔═╡ e003bab2-3e69-4e12-b1b5-a56c16f41bbf
+md" #### Julia code snippet 4.52"
+
+# ╔═╡ de2a1ac8-fdc8-4dc8-9af1-38fc2460d734
+PI(mu_at_50)
+
+# ╔═╡ f497bd86-11f9-405d-ad3c-3af58e114abe
+md" #### Julia code snippets 4.53 and 4.54"
+
+# ╔═╡ d5a26cc7-9cb3-4ae6-b895-d9af92208103
+md" `link()` computes `mu` for each draw of the posterior (here: 4000) and each weight in `weight_seq`. It returns one vector per weight."
+
+# ╔═╡ 322d0fe1-c033-40de-a3c6-b00e6d069199
+begin
+	weight_seq = 25:70
+	mu = link(post4_3s, (r, x) -> r.a + r.b * (x - xbar), weight_seq)
+	size(mu), size(mu[1])
+end
+
+# ╔═╡ d941cd7c-8f63-4e91-adb1-7cca739a238e
+md" #### Julia code snippet 4.55"
+
+# ╔═╡ 881c3842-417c-4956-8b97-e57a73e20b62
+let
+	f = Figure(; size = default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel = "weight [kg]", ylabel = "height [cm]", title = "mu for the first 100 draws")
+	for i in 1:100
+		scatter!(weight_seq, getindex.(mu, i); color = (:darkblue, 0.1), markersize = 6)
+	end
+	f
+end
+
+# ╔═╡ 79c86d25-b1de-49d5-a294-abaa1ed9b154
+md" #### Julia code snippet 4.56"
+
+# ╔═╡ 44be9a16-e3c8-4633-acf8-b0e1df31c4b8
+begin
+	mu_mean = mean.(mu)
+	mu_PI = PI.(mu)
+	mu_HPDI = hpdi.(mu)
+end;
+
+# ╔═╡ 97214041-14a4-4ebd-af83-2f38618c9eb3
+md" #### Julia code snippet 4.57"
+
+# ╔═╡ e97a1c68-3980-47b6-935b-c7b871ef6516
+let
+	f = Figure(; size = default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel = "weight [kg]", ylabel = "height [cm]", title = "Mean mu and 89% PI of mu")
+	scatter!(d2.weight, d2.height; color = (:darkblue, 0.5))
+	band!(weight_seq, first.(mu_PI), last.(mu_PI); color = (:grey, 0.5))
+	lines!(weight_seq, mu_mean; color = :black)
+	f
+end
+
+# ╔═╡ 2089d329-d43b-4d77-8776-6191087d78ea
+md" #### Julia code snippet 4.58"
+
+# ╔═╡ aa38d864-3d86-467f-b537-c768c511205a
+md" What `link()` does, written out."
+
+# ╔═╡ 832fef31-388d-4d85-9fc1-5a3d8d8e8063
+let
+	mu_link(weight) = post4_3s.a .+ post4_3s.b .* (weight - xbar)
+	mu = mu_link.(weight_seq)
+	mean.(mu) ≈ mu_mean
+end
+
+# ╔═╡ 7240fada-e69a-40f6-a6b5-54fda7f55da5
+md" #### Julia code snippet 4.59"
+
+# ╔═╡ 5becae00-4f66-4a82-bb27-7ecf909b2127
+md" `simulate()` draws heights for each draw of the posterior and each weight. It returns one vector per draw."
+
+# ╔═╡ 2cc2d469-b991-4153-9513-702974d33fe6
+begin
+	sim_height = simulate(post4_3s, (r, x) -> Normal(r.a + r.b * (x - xbar), r.sigma), weight_seq; seed = 1)
+	size(sim_height), size(sim_height[1])
+end
+
+# ╔═╡ 2ca8025c-ba61-47c0-b29a-87a021f2e53d
+md" #### Julia code snippet 4.60"
+
+# ╔═╡ ac1a04db-0777-445b-93d4-8d14ac2e6372
+height_PI = PI.(eachcol(reduce(hcat, sim_height)'));
+
+# ╔═╡ f95cfd89-c4b3-4daf-bbc1-f04d442752e2
+md" #### Julia code snippet 4.61"
+
+# ╔═╡ 871af637-4aff-4291-b0b2-c4b27a6f1278
+let
+	f = Figure(; size = default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel = "weight [kg]", ylabel = "height [cm]",
+		title = "89% HPDI of mu (dark) and 89% PI of simulated heights (light)")
+	scatter!(d2.weight, d2.height; color = (:darkblue, 0.5))
+	band!(weight_seq, first.(height_PI), last.(height_PI); color = (:grey, 0.3))
+	band!(weight_seq, first.(mu_HPDI), last.(mu_HPDI); color = (:grey, 0.6))
+	lines!(weight_seq, mu_mean; color = :black)
+	f
+end
+
+# ╔═╡ 7c61cfac-95b3-4b72-b30b-50af3cb9f03f
+md" #### Julia code snippet 4.62"
+
+# ╔═╡ c0b9978d-0276-4d11-9707-d910ec705f76
+md" More draws give smoother interval boundaries."
+
+# ╔═╡ bfb85b6a-114d-4a1a-85a9-c98185fcc17b
+let
+	post = posterior_df(quap(m4_3s; data = data4_3, seed = 1, draws = 10_000, init = init4_3))
+	sim = simulate(post, (r, x) -> Normal(r.a + r.b * (x - xbar), r.sigma), weight_seq; seed = 1)
+	PI.(eachcol(reduce(hcat, sim)'))[[1, end]]
+end
+
+# ╔═╡ 0bc6d757-3f3a-472a-bc9d-2b6e689f8e14
+md" #### Julia code snippet 4.63"
+
+# ╔═╡ 5936433e-c9d2-4cf5-bbfd-884e4cf111b6
+md" What `simulate()` does, written out."
+
+# ╔═╡ 6e92a50a-7649-4f5c-862d-e14e0f610a09
+let
+	sim = [rand.(Normal.(post4_3s.a .+ post4_3s.b .* (w - xbar), post4_3s.sigma)) for w in weight_seq]
+	PI.(sim)[[1, end]]
+end
+
 # ╔═╡ Cell order:
 # ╟─4e70810c-ff28-41f3-a8e5-44ba1856f58c
 # ╟─10b69453-56ac-48bb-b780-1176c6a38e7e
@@ -286,3 +551,53 @@ end
 # ╠═ba589d82-dc1f-4f22-b7de-2e62e8792e9a
 # ╠═c0d81a89-2f17-40c7-b17f-8d3e2b82161d
 # ╠═096d9aab-be97-471f-99b4-cd678f4dc05b
+# ╟─ddb36e05-9bb1-40eb-8292-042a3560054e
+# ╟─d37c0497-ffef-424b-a613-22c919060ede
+# ╠═a643515e-7b2b-456c-82e7-739bc945a1fb
+# ╠═76769598-5f3c-42d1-b31f-737942ceafed
+# ╟─10e2be36-3ca9-4cd8-9bae-69d8944ac83e
+# ╟─3cf916cd-b9f2-4491-a1a8-2479d6320988
+# ╠═4fa71402-02fb-4bb6-bc2d-d13fcbec5225
+# ╟─ca1a7de6-3ad0-49b0-8975-54ecc3003cd9
+# ╟─3a50d8c9-c13f-4168-b1d5-2cf6d5bdf7ea
+# ╠═487db3c0-73ec-4eb3-a138-a562c69c7a40
+# ╟─c46adef2-0a18-410b-bcd8-034d2c963632
+# ╠═fb1a903f-c213-4d0d-8c66-006960e68eae
+# ╟─5a5727f7-5f4c-4e9b-9d36-76148674cde3
+# ╠═5455ce0a-8848-4072-b3f2-dbd7cacf5f55
+# ╟─01b0acf9-a94e-4c06-842c-d8f7aa20ee5b
+# ╠═71890b75-4fe9-4f77-8ec9-cb35680c54bd
+# ╟─c32d5af2-c435-4c9a-9e92-e7b5db8f6fcc
+# ╟─9aa95a9c-b56c-4f79-985b-f4f273ca0450
+# ╠═8d5d322f-edc8-470f-9e69-26ddb9b4a233
+# ╟─36fbd183-8295-4e6a-866a-de4bfe649b72
+# ╠═e338e6c2-fd82-4ecd-b60c-cdd1b63da0aa
+# ╟─8d442660-4f2f-4e2b-a480-026b5448d700
+# ╠═1870e25b-fdb2-40e0-94c7-3afeefb15f19
+# ╟─e003bab2-3e69-4e12-b1b5-a56c16f41bbf
+# ╠═de2a1ac8-fdc8-4dc8-9af1-38fc2460d734
+# ╟─f497bd86-11f9-405d-ad3c-3af58e114abe
+# ╟─d5a26cc7-9cb3-4ae6-b895-d9af92208103
+# ╠═322d0fe1-c033-40de-a3c6-b00e6d069199
+# ╟─d941cd7c-8f63-4e91-adb1-7cca739a238e
+# ╠═881c3842-417c-4956-8b97-e57a73e20b62
+# ╟─79c86d25-b1de-49d5-a294-abaa1ed9b154
+# ╠═44be9a16-e3c8-4633-acf8-b0e1df31c4b8
+# ╟─97214041-14a4-4ebd-af83-2f38618c9eb3
+# ╠═e97a1c68-3980-47b6-935b-c7b871ef6516
+# ╟─2089d329-d43b-4d77-8776-6191087d78ea
+# ╟─aa38d864-3d86-467f-b537-c768c511205a
+# ╠═832fef31-388d-4d85-9fc1-5a3d8d8e8063
+# ╟─7240fada-e69a-40f6-a6b5-54fda7f55da5
+# ╟─5becae00-4f66-4a82-bb27-7ecf909b2127
+# ╠═2cc2d469-b991-4153-9513-702974d33fe6
+# ╟─2ca8025c-ba61-47c0-b29a-87a021f2e53d
+# ╠═ac1a04db-0777-445b-93d4-8d14ac2e6372
+# ╟─f95cfd89-c4b3-4daf-bbc1-f04d442752e2
+# ╠═871af637-4aff-4291-b0b2-c4b27a6f1278
+# ╟─7c61cfac-95b3-4b72-b30b-50af3cb9f03f
+# ╟─c0b9978d-0276-4d11-9707-d910ec705f76
+# ╠═bfb85b6a-114d-4a1a-85a9-c98185fcc17b
+# ╟─0bc6d757-3f3a-472a-bc9d-2b6e689f8e14
+# ╟─5936433e-c9d2-4cf5-bbfd-884e4cf111b6
+# ╠═6e92a50a-7649-4f5c-862d-e14e0f610a09

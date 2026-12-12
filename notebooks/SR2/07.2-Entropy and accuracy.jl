@@ -241,6 +241,12 @@ begin
 	deviance = Vector{Float64}(undef, 6)
 end;
 
+# ╔═╡ 4010f785-91da-49b6-aea6-fd2b3856bdb3
+md" #### Julia code snippets 7.13 - 7.15"
+
+# ╔═╡ 238924d7-0252-473a-90c5-d10b712a4b53
+md" The log pointwise predictive density (lppd) of the brain volume models m7.1 - m7.6."
+
 # ╔═╡ 7424dcc6-426e-4440-960f-57f05a348337
 let
 	global lppd_res = Matrix{Float64}(undef, 6, 7)
@@ -367,6 +373,9 @@ md"
 !!! note
 	This might take some time ...
 "
+
+# ╔═╡ 4cc52388-0adf-433b-ae11-0ccf4d6e7115
+md" #### Julia code snippets 7.16 - 7.18"
 
 # ╔═╡ b698508e-84b1-4f43-b68e-e09141117cb4
 # Pointwise log likelihood (draws × observations) for the first k slopes.
@@ -554,6 +563,8 @@ end
 # ╠═385fef14-443a-4842-a5b0-2e92b63a232e
 # ╠═f713870c-62ae-42d7-85dd-8e064bd12e57
 # ╠═0a6fdc92-996f-4191-8dcc-9fb67952dde4
+# ╟─4010f785-91da-49b6-aea6-fd2b3856bdb3
+# ╟─238924d7-0252-473a-90c5-d10b712a4b53
 # ╠═7424dcc6-426e-4440-960f-57f05a348337
 # ╠═96ea9398-8bc0-456a-822c-2e7ab712bf9d
 # ╠═e821c962-03d2-4de5-a41a-cf05ac969981
@@ -567,6 +578,7 @@ end
 # ╠═dfddb1a4-dea5-49e8-8414-257b3def29d5
 # ╠═ea8ff089-0b55-46fd-8a9d-255c2bdd051a
 # ╟─3dfcade5-fdc5-4ff7-af58-6b79a23baebf
+# ╟─4cc52388-0adf-433b-ae11-0ccf4d6e7115
 # ╠═d794c3d4-2410-4b4b-a63f-ce23fd18a676
 # ╠═b698508e-84b1-4f43-b68e-e09141117cb4
 # ╠═ef9f93c1-6636-4882-bfa9-e3293049adb1
