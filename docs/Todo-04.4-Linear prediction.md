@@ -2,10 +2,11 @@
 
 Found while adding snippets 4.42 - 4.63 (December 2026).
 
-- [ ] `stan4_3a` and `stan4_3b` have no data block, so `q4_3as`/`q4_3bs` and their samples are draws from the priors. The headings call them "MAP estimate" and "Stan estimate". Rename them as prior simulations (snippets 4.38 - 4.41), or drop the extra fits.
-- [ ] `m4_3as` is created as `StanModel("m4.4as", ...)`: the name should be `m4.3as`.
-- [ ] The heading "Stan estimate for model stan4_34" should say `stan4_3b`.
-- [ ] `stan4_3c` uses `alpha ~ normal(178, 40)`; elsewhere (and in the book) it's `normal(178, 20)`.
-- [ ] The plot of `stan4_3c` uses `log_beta` itself as the slope; it should be `exp(log_beta)`. Its title says `log_beta ~ Normal(0, 10)`, but the prior is `Normal(0, 1)`.
-- [ ] `quap()` from a random start can end on the `sigma = 50` boundary of `uniform(0, 50)`, after which the Laplace step fails. The new cells pass `init`; the older cells may need it too.
-- [ ] StatisticalRethinkingCmdStanPlutoSupport: `link()` returns one vector per x value, `simulate()` one vector per draw. The new cells handle both; making them consistent would simplify the notebooks.
+- [x] `stan4_3a` and `stan4_3b` have no data block, so their fits are draws from the priors, but the headings called them "MAP estimate" and "Stan estimate". The headings now describe them as prior simulations (snippets 4.38 - 4.41), and the plots of the prior lines use the Stan prior draws.
+- [x] `m4_3as` was created as `StanModel("m4.4as", ...)`; it is now `m4.3as`.
+- [x] The heading "Stan estimate for model stan4_34" now refers to `stan4_3b`.
+- [x] `stan4_3c` used `alpha ~ normal(178, 40)`; it is now `normal(178, 20)`, as elsewhere and in the book.
+- [x] The plot of `stan4_3c` used `log_beta` as the slope; it now uses `exp(log_beta)`, and the title gives the actual prior, `log_beta ~ Normal(0, 1)`.
+- [x] `quap()` from a random start could end on the `sigma = 50` boundary of `uniform(0, 50)`, after which the Laplace step failed. Every `quap()` call in the notebook now passes `init`.
+- [x] The 4.43 cell defined a local `stan4_3b` that hid the global model of the same name; it is now `stan4_3log_b`.
+- [ ] StatisticalRethinkingCmdStanPlutoSupport: `link()` returns one vector per x value, `simulate()` one vector per draw. The notebook handles both; making them consistent is a change to the support package, not to this notebook.

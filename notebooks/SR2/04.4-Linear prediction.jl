@@ -111,13 +111,15 @@ model {
 ";
 
 # ╔═╡ 021527e0-2917-47bf-87c0-865e25881fef
-md" ##### Compute quadratic approximations."
+md" ##### Prior predictive simulation with Stan.
+
+The models `stan4_3a` and `stan4_3b` have no data block: sampling them gives draws from the priors of snippets 4.38 and 4.41. `quap()` gives the quadratic approximation of those priors."
 
 # ╔═╡ 3961ff19-fa00-4268-9d80-f7ee22eee3b7
 # ╠═╡ show_logs = false
 begin
     init = Dict(:alpha => 170.0, :beta => 2.0)
-    m4_3as = StanModel("m4.4as", stan4_3a)
+    m4_3as = StanModel("m4.3as", stan4_3a)
     q4_3as = quap(m4_3as; init)
     map4_3as = q4_3as.optimize
     quap4_3as_df = posterior_df(q4_3as)
@@ -130,31 +132,31 @@ begin
 end;
 
 # ╔═╡ d1794441-ecd9-46c7-930e-c9249506746b
-md" ###### MAP estimate for model stan4_3a"
+md" ###### Quadratic approximation of the prior of stan4_3a"
 
 # ╔═╡ d4aef9a6-55d3-4c24-88da-449f12635a65
 model_summary(quap4_3as_df, [:alpha, :beta])
 
 # ╔═╡ ac96511d-4844-42de-a701-812eaac8bac7
-md" ###### Stan estimate for model stan4_3a"
+md" ###### Stan draws from the prior of stan4_3a"
 
 # ╔═╡ af7a1862-d0f5-4c00-8690-f78c07b603a5
 model_summary(post4_3as_df, [:alpha, :beta])
 
 # ╔═╡ 808ef1b2-dec2-4c7e-937e-8b467b085d95
-md" ###### MAP estimate for model stan4_3b"
+md" ###### Quadratic approximation of the prior of stan4_3b"
 
 # ╔═╡ 772910c7-aae5-4af3-bd85-a095f6f7243f
 model_summary(quap4_3bs_df, [:alpha, :beta])
 
 # ╔═╡ b9865650-eca2-45cb-864f-7d6b13630b4c
-md" ###### Stan estimate for model stan4_34"
+md" ###### Stan draws from the prior of stan4_3b"
 
 # ╔═╡ 334866d3-6e28-469b-beb9-3db79cc413a9
 model_summary(post4_3bs_df, [:alpha, :beta])
 
 # ╔═╡ 7fb1a1a1-7b74-43dd-8c1b-bd8af4a5ec43
-md" ###### Optimize result behind the quadratic approximation"
+md" ###### Modes of the priors (optimize result behind the quadratic approximations)"
 
 # ╔═╡ d96e4240-d65f-4e4e-9632-4573d0edfeb3
 map4_3as
@@ -173,7 +175,7 @@ md" ### snippets 4.39 & 4.41"
 
 # ╔═╡ a3c00d6d-f96e-424a-85cb-5dd17d07c4e1
 let
-	if !isnothing(q4_3as) && !isnothing(q4_3bs)
+	begin
 	    x = range(30.0, stop=70.0, length=50)
 	    xbar = mean(x)
 
@@ -181,7 +183,7 @@ let
 		ax = Axis(f[1, 1]; ylabel="height [cm]", xlabel="weight [kg]", title="beta ~ Normal(0, 10)")
 	    ylims!(ax, -100, 400)
 	    for i in 1:30
-	        lines!(x, quap4_3as_df.alpha[i] .+ quap4_3as_df.beta[i] .* (x .- xbar), color=:grey)
+	        lines!(x, post4_3as_df.alpha[i] .+ post4_3as_df.beta[i] .* (x .- xbar), color=:grey)
 	    end
 	    hlines!([0.0, 272.0]; color=:darkred)
 	    text!("Embryo", position=(30.0, 1), color=:darkblue)
@@ -190,7 +192,7 @@ let
 	    ax = Axis(f[1, 2]; ylabel="height [cm]", xlabel="weight [kg]", title="beta ~ LogNormal(0, 1)")
 		ylims!(ax, -100, 400)
 	    for i in 1:30
-	        lines!(x, quap4_3bs_df.alpha[i] .+ quap4_3bs_df.beta[i] .* (x .- xbar), color=:grey)
+	        lines!(x, post4_3bs_df.alpha[i] .+ post4_3bs_df.beta[i] .* (x .- xbar), color=:grey)
 	    end
 	    hlines!([0.0, 272.0]; color=:darkred)
 	    text!("Embryo", position=(30.0, 1), color=:darkblue)
@@ -208,7 +210,7 @@ parameters {
 }
 
 model {
-    alpha ~ normal(178, 40);
+    alpha ~ normal(178, 20);
     log_beta ~ normal(0, 1);
 }
 ";
@@ -222,7 +224,7 @@ end
 
 # ╔═╡ 096d9aab-be97-471f-99b4-cd678f4dc05b
 let
-	if !isnothing(q4_3cs) && !isnothing(q4_3bs)
+	begin
 	    x = range(30.0, stop=70.0, length=50)
 	    xbar = mean(x)
 
@@ -230,16 +232,16 @@ let
 	    ax = Axis(f[1, 1]; ylabel="height [cm]", xlabel="weight [kg]", title="beta ~ LogNormal(0, 1)")
 		ylims!(ax, -100, 400)
 	    for i in 1:30
-	        lines!(x, quap4_3bs_df.alpha[i] .+ quap4_3bs_df.beta[i] .* (x .- xbar), color=:grey)
+	        lines!(x, post4_3bs_df.alpha[i] .+ post4_3bs_df.beta[i] .* (x .- xbar), color=:grey)
 	    end
 	    hlines!([0.0, 272.0], color=:darkred)
 	    text!("Embryo", position=(30.0, 1), color=:darkblue)
 	    text!("World's largest person (272 cm)", position=(30.0, 273.0), color=:darkblue)
 	
-		ax = Axis(f[1, 2]; ylabel="height [cm]", xlabel="weight [kg]", title="log_beta ~ Normal(0, 10)")
+		ax = Axis(f[1, 2]; ylabel="height [cm]", xlabel="weight [kg]", title="beta = exp(log_beta), log_beta ~ Normal(0, 1)")
 	    ylims!(ax, -100, 400)
 	    for i in 1:30
-	        lines!(x, quap4_3cs_df.alpha[i] .+ quap4_3cs_df.log_beta[i] .* (x .- xbar), color=:grey)
+	        lines!(x, quap4_3cs_df.alpha[i] .+ exp(quap4_3cs_df.log_beta[i]) .* (x .- xbar), color=:grey)
 	    end
 	    hlines!([0.0, 272.0], color=:darkred)
 	    text!("Embryo", position=(30.0, 1.0), color=:darkblue)
@@ -293,7 +295,7 @@ md" The same model with `log_b` as parameter. `exp(log_b)` has the same posterio
 
 # ╔═╡ 4fa71402-02fb-4bb6-bc2d-d13fcbec5225
 let
-	stan4_3b = "
+	stan4_3log_b = "
 	data { int N; vector[N] weight; vector[N] height; real xbar; }
 	parameters { real a; real log_b; real<lower=0, upper=50> sigma; }
 	model {
@@ -302,7 +304,7 @@ let
 	    sigma ~ uniform(0, 50);
 	    height ~ normal(a + exp(log_b) * (weight - xbar), sigma);
 	}"
-	q = quap("m4.3b", stan4_3b; data = data4_3, seed = 1, init = (a = 178.0, log_b = 0.0, sigma = 10.0))
+	q = quap("m4.3log_b", stan4_3log_b; data = data4_3, seed = 1, init = (a = 178.0, log_b = 0.0, sigma = 10.0))
 	post = posterior_df(q)
 	post.b = exp.(post.log_b)
 	model_summary(post, [:a, :log_b, :b, :sigma])
