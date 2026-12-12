@@ -103,7 +103,7 @@ data {
 parameters {
  real a;                        // Intercept
  real bA;                       	// Slope (regression coefficients)
- real < lower = 0 > log_sigma;    	// Error SD
+ real log_sigma;                	// log of the error SD
 }
 
 model {
@@ -112,7 +112,7 @@ model {
   bA ~ normal(0, 10);
   log_sigma ~ normal(0, 1);
   mu = a + bA * mass;
-  brain ~ normal(mu , log_sigma);   // Likelihood
+  brain ~ normal(mu , exp(log_sigma));   // Likelihood
 }
 ";
 
@@ -139,7 +139,7 @@ m7_1_fit = fit(Normal, summary_value(ms7_1s, "a", "mean") .+ summary_value(ms7_1
 describe(post7_1s_df)
 
 # ╔═╡ cb7ddc89-c71b-41d7-9940-b48114793b38
-log(mean(post7_1s_df.log_sigma))
+exp(mean(post7_1s_df.log_sigma))
 
 # ╔═╡ 41eb1a4e-1bbd-4e92-9c8f-2c8c5c7c4e8a
 stan7_1a = "
