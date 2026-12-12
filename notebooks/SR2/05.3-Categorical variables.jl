@@ -48,14 +48,14 @@ html"""
 """
 
 # ╔═╡ 694005d2-df03-490f-ac71-b449c8dd7b1a
-md" #### Julia code snippets 5.46"
+md" #### Julia code snippet 5.45"
 
 # ╔═╡ 63a73ce0-c098-4bf2-942f-f5d6e64b0e1d
 begin
-	df = CSV.read(sr_datadir("Howell1.csv"), DataFrame; delim=';');
-	df = filter(row -> row[:age] > 18, df)
-	scale_df_cols!(df, [:height, :weight])
-end;
+	# As in the book: all rows, heights in cm
+	df = CSV.read(sr_datadir("Howell1.csv"), DataFrame; delim=';')
+	describe(df)
+end
 
 # ╔═╡ 5038119c-031d-40ae-a951-c6ea8eaa0ab1
 stan5_8 = "
@@ -69,11 +69,11 @@ data{
 }
 parameters{
     vector[2] a;
-    real<lower=0> sigma;
+    real<lower=0, upper=50> sigma;
 }
 model{
     vector[N] mu;
-    sigma ~ exponential(1);
+    sigma ~ uniform(0, 50);
     a ~ normal( 178 , 20 );
     for ( i in 1:N ) {
         mu[i] = a[sex[i]];
@@ -83,18 +83,16 @@ model{
 ";
 
 # ╔═╡ 37eb04f4-8a5b-4a07-8c5f-b0e55b8215cb
-md" ### Define the StanModel, etc."
+md" #### Julia code snippets 5.47 - 5.48"
 
 # ╔═╡ 29820723-606d-4fe3-861d-486cbd8d4921
 begin
 	howell1 = copy(df)
 	howell1[!, :sex] = [howell1[i, :male] == 1 ? 2 : 1 for i in 1:size(howell1, 1)]
-	howell1 = filter(row -> row[:sex] == 2, howell1)
-	howell1 = filter(row -> row[:sex] == 1, howell1)
 	data = (N = size(howell1, 1), male = howell1.male, weight = howell1.weight,
 		height = howell1.height, age = howell1.age, sex = howell1.sex)
 	m5_8s = StanModel("m5.8s", stan5_8)
-	fit5_8s = stan(m5_8s, Sample(); data)
+	fit5_8s = stan(m5_8s, Sample(); data, seed = 1)
 	fit_summary(fit5_8s, [Symbol("a[1]"), Symbol("a[2]"), :sigma])
 end
 
