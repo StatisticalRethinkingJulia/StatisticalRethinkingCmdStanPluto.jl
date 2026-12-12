@@ -12,18 +12,9 @@ Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
-	# Notebook specific
-	using GLM
-	
 	# Graphics related
 	using CairoMakie
 
-	# Causal inference support
-	using GraphViz
-
-	# Stan specific
-	using SplitApplyCombine
-	
 	# Project support libraries
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
@@ -35,16 +26,7 @@ md" ## 7.2 - Entropy and accuracy."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ 3dd68075-470a-4e45-adf3-a110aecd9bb3
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(10px, 5%);
-    	padding-right: max(5px, 20%);
-	}
-</style>
-"""
+notebook_layout()
 
 # ╔═╡ fa165873-ceb3-4726-8652-847792d5b2b7
 md" ### Julia code snippet 7.12"
@@ -114,7 +96,7 @@ md" ##### Divergence from earth -> mars."
 # ╔═╡ 0a66d755-6636-4e2b-a8e5-52ee5dc4516b
 md"
 !!! note
-    Reverse arguments?
+    `D(p, q)` is the divergence of `q` from the target `p`. Using Earth (`q`) to predict Mars (`p`) gives `D(mars, earth)` = 1.14, as in the book.
 "
 
 # ╔═╡ b90d053b-df78-4d42-b107-0d0c4368046c
@@ -131,7 +113,7 @@ md" #### Julia code snippet 7.01"
 
 # ╔═╡ 9161280a-fee4-462e-971a-db31b0e30eaa
 begin
-	sppnames = [:afarensis, :africanus, :hapilis, :boisei, :rudolfensis, :ergaster, :sapiens]
+	sppnames = [:afarensis, :africanus, :habilis, :boisei, :rudolfensis, :ergaster, :sapiens]
 	brainvol = [438, 452, 612, 521, 752, 871, 1350]
 	masskg = [37, 35.5, 34.5, 41.5, 55.5, 61, 53.5]
 	df = DataFrame(species = sppnames, brain = brainvol, mass = masskg)
@@ -159,9 +141,6 @@ let
 	f
 end
 
-# ╔═╡ e3e3dae8-917e-4f6f-b57f-4d1fd9f0d477
-sig = 0.1
-
 # ╔═╡ 9724b17a-bbcc-418a-a1fa-16a85ee94133
 stan7_2 = "
 data {
@@ -185,14 +164,14 @@ transformed parameters {
 model {
 	a ~ normal(0.5, 1);        
 	b ~ normal(0, 10);
-	brain ~ normal(mu , $(sig));
+	log_sigma ~ normal(0, 1);
+	brain ~ normal(mu , exp(log_sigma));
 }
 generated quantities {
 	vector[N] log_lik;
-	real sigma;
+	real sigma = exp(log_sigma);
 	for (i in 1:N)
-		log_lik[i] = normal_lpdf(brain[i] | mu[i], $(sig));
-	sigma = $(sig);
+		log_lik[i] = normal_lpdf(brain[i] | mu[i], sigma);
 }
 ";
 
@@ -211,7 +190,6 @@ data {
 parameters {
 	real a;                        // Intercept
 	vector[K] b;                  // K slope(s)
-	real log_sigma;
 }
 
 transformed parameters {
@@ -256,7 +234,6 @@ let
 		mass = create_observation_matrix(df.mass_s, K)
 		data = (N = N, K = K, brain = df.brain_s, mass = mass)
 		
-		# `sigma` should really be `exp(log_sigma)`!
 		
 		if K < 6
 			m7_2s = StanModel("m7.2s", stan7_2)
@@ -508,27 +485,6 @@ begin
 	-2sum(lppd(nt7_9s.log_lik))      # draws × N
 end
 
-# ╔═╡ 434f8823-ce55-4849-b630-7f8d646ef57d
-let
-	f = Figure(; size=default_figure_resolution)
-	r = 1
-	c = 1
-	for i in 1:6
-		if i > 3
-			r = 2
-			c = i - 3
-		else
-			r = 1
-			c = i
-		end
-		ax = Axis(f[r, c]; title="PSIS diagnostic plot for K = $i", xlabel="Observed datapoint", ylabel="pareto shape k")
-		ylims!(0, 1.2)
-		scatter!(pk[i])
-		hlines!([0.5, 0.7, 1]; color=[:red, :green, :purple])
-	end
-	f
-end
-
 # ╔═╡ Cell order:
 # ╟─969d4bb6-0a0b-4540-b125-90be7b5779a7
 # ╟─2dac121d-11d0-4dd6-bf10-2f5121a44576
@@ -558,7 +514,6 @@ end
 # ╠═9161280a-fee4-462e-971a-db31b0e30eaa
 # ╟─8b2cd951-6f07-4b4b-ae61-837ba9d56481
 # ╠═3e6fe644-81f0-493e-8771-b7edcabd8c48
-# ╠═e3e3dae8-917e-4f6f-b57f-4d1fd9f0d477
 # ╠═9724b17a-bbcc-418a-a1fa-16a85ee94133
 # ╠═385fef14-443a-4842-a5b0-2e92b63a232e
 # ╠═f713870c-62ae-42d7-85dd-8e064bd12e57
@@ -592,4 +547,3 @@ end
 # ╠═00ceebf6-64f4-4121-8c85-fc45ae3b5ad3
 # ╠═a679d81e-c4f4-41e6-8e78-dcf46f392913
 # ╠═acc7b3af-2e02-4879-9033-61cb26cec136
-# ╠═434f8823-ce55-4849-b630-7f8d646ef57d
