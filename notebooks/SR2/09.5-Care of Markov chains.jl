@@ -82,7 +82,7 @@ parameters {
 }
 model {
 	real mu;
-	alpha ~ normal(0, 1);
+	alpha ~ normal(1, 10);
 	sigma ~ exponential(1);
 	mu = alpha;
 	y ~ normal(mu, sigma);
@@ -127,7 +127,7 @@ parameters {
 }
 model {
 	real mu;
-	alpha ~ normal(0, 100);
+	alpha ~ normal(0, 1000);
 	beta ~ normal(0, 1000);
 	sigma ~ exponential(1);
 	mu = alpha + beta;
