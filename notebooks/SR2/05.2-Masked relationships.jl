@@ -56,16 +56,23 @@ md" #### Julia code snippets 5.28 - 5.29 and 5.32"
 begin
 	df = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
 	df.lmass = log.(df.mass)
-	df = filter(row -> !(row[:neocortex_perc] == "NA"), df)
-	df.neocortex_perc = parse.(Float64, df.neocortex_perc)
-	scale_df_cols!(df, [:kcal_per_g, :neocortex_perc, :lmass])
+	df.neocortex_perc = [x == "NA" ? missing : parse(Float64, x) for x in df.neocortex_perc]
+
+	# As the book (5.29): standardize over all 29 rows, skipping the missing values
+	for var in [:kcal_per_g, :neocortex_perc, :lmass]
+		x = skipmissing(df[!, var])
+		df[!, Symbol(var, "_s")] = (df[!, var] .- mean(x)) ./ std(x)
+	end
+
+	# Then keep the 17 complete cases (5.32)
+	df = disallowmissing!(dropmissing(df, :neocortex_perc))
 end;
 
 # ╔═╡ c17307be-e05c-46ff-947c-c5ce08e40b27
 md" #### Julia code snippet 5.31"
 
 # ╔═╡ f1656171-3999-4cbe-a0ef-d3a2c2a53fb1
-md" The raw `neocortex_perc` column has missing values (`NA`); the cell above keeps only the complete cases (snippet 5.32)."
+md" The raw `neocortex_perc` column has missing values (`NA`). As in the book, the cell above standardizes each variable over all 29 rows and then keeps only the 17 complete cases (snippet 5.32), so the standardized columns of `df` don't have mean 0."
 
 # ╔═╡ 2b5e5c75-6bf2-4952-832a-3722214a88ba
 CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';').neocortex_perc
