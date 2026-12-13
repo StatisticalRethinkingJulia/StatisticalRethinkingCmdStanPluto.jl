@@ -223,8 +223,16 @@ md" #### Julia code snippets 13.8 and 13.9"
 
 # ╔═╡ 62fab523-9f4b-47eb-a408-02b994709292
 ponds_true = let
-	Random.seed!(5005)
-	a_pond = rand(Normal(sim_a_bar, sim_sigma), nponds)
+	# The ponds of R's 13.8 (set.seed(5005)), so the estimates can be compared with the book.
+	# In Julia: a_pond = rand(Normal(sim_a_bar, sim_sigma), nponds)
+	a_pond = [
+		0.566731, 1.990023, -0.137757, 1.856767, 3.912088, 1.954149, 1.489638, 2.524072, 2.178280, 2.047766,
+		2.745646, -0.637223, 3.039483, 1.907337, 3.541194, 0.651657, -1.169440, 0.595690, 0.385302, 1.029612,
+		0.070340, 1.349370, 2.457303, -0.052513, 2.206774, 1.829187, 1.339971, 1.572331, 1.254674, 0.826633,
+		2.658343, 2.082412, 1.507589, 0.862659, 0.227217, 4.615689, -1.751444, -1.033060, 0.238177, 5.358412,
+		3.845725, 1.816288, -0.342676, 0.761116, -1.559797, -0.084561, 4.378821, 2.325976, 1.781441, 1.869909,
+		1.581965, 0.155606, 1.503459, 4.496546, 0.565182, 2.558061, 0.567427, 2.746064, 1.504223, 2.497380
+	]
 	DataFrame(pond = 1:nponds, Ni = Ni, true_a = a_pond)
 end
 
@@ -242,8 +250,14 @@ md" #### Julia code snippet 13.11"
 
 # ╔═╡ 69c9b5a6-ceb8-4487-850a-3f749939a1fc
 Si = let
-	Random.seed!(5006)
-	rand.(Binomial.(ponds_true.Ni, logistic.(ponds_true.true_a)))
+	# The survivors of R's 13.11 (which continues the random numbers of 13.8).
+	# In Julia: rand.(Binomial.(ponds_true.Ni, logistic.(ponds_true.true_a)))
+	[
+		4, 5, 1, 5, 5, 5, 2, 5, 4, 4, 5, 2, 5, 5, 5,
+		8, 1, 7, 2, 8, 4, 9, 10, 6, 10, 9, 7, 9, 8, 7,
+		23, 22, 21, 19, 16, 25, 6, 5, 16, 25, 25, 23, 11, 16, 5,
+		17, 35, 31, 30, 33, 32, 20, 31, 35, 26, 33, 23, 35, 29, 32
+	]
 end;
 
 # ╔═╡ 975c3f3c-c26e-40ff-ad2b-135394c7d4e1
