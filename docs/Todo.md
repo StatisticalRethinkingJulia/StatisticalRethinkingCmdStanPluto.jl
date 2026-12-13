@@ -12,7 +12,6 @@ The book's Stan code (11.56, 11.59, rethinking's `Boxes_model` in 16.7) uses the
 
 ## Open issues
 
-- [ ] 06.1: 6.11 shows the standardized milk variables; R plots the raw ones.
 - [ ] Register StatisticalRethinkingCmdStanPlutoSupport 0.2.1 after 0.1.0 (JuliaRegistries/General#180021) is merged. #180011, the earlier request from the old repository location, is still open and should be closed.
 
 ## Chapter 2: Small Worlds and Large Worlds
@@ -171,11 +170,11 @@ Not run in R: 5.7 - 5.9 and 5.44 need dagitty. 5.30 fails in R on purpose (the m
 | m6.11 b_PC, b_GC | 1.78, -0.84 | 1.79, -0.84 |
 | m6.12 b_PC, b_GC | 1.01, -0.04 | 1.01, -0.04 |
 
-The adjustment sets match the book: `{A}` or `{C}` for X -> Y (6.29), and `{A, M}` or `{S}` for W -> D (6.30); the implied conditional independencies match 6.31. In both m6.1 and m6.2, bl and br are unidentified and their sum is about 2 (Figure 6.2). See Open issues for 6.11.
+The adjustment sets match the book: `{A}` or `{C}` for X -> Y (6.29), and `{A, M}` or `{S}` for W -> D (6.30); the implied conditional independencies match 6.31. In both m6.1 and m6.2, bl and br are unidentified and their sum is about 2 (Figure 6.2).
 
 - [x] 06.1, 6.8: the milk data were reduced to the 17 rows with a neocortex value (as 5.29 does), but chapter 6 uses all 29 rows. m6.3 - m6.5 now match the book (before: bF 0.83 and 0.21, with wider intervals).
 - [x] 06.1, 6.12: drawn as a line with axis labels, as in the book. It was labelled "6.13".
-- [x] 06.1, 6.11: StatisticalRethinkingCmdStanPlutoSupport's `pairplot` is called as base R's `pairs()`, with the names on the diagonal and scatter plots on both sides (`diag = :name, lower = :scatter`).
+- [x] 06.1, 6.11: StatisticalRethinkingCmdStanPlutoSupport's `pairplot` is called as base R's `pairs()`, with the names on the diagonal and scatter plots on both sides (`diag = :name, lower = :scatter`), of the raw variables as in R (they were the standardized ones).
 - [x] 06.1, 6.1 and 6.2: the grant proposals (`set.seed(1914)`) and the legs (`set.seed(909)`) were simulated with Julia's random numbers; the notebook now uses R's data. Before: m6.1 bl, br = 0.98, 0.97.
 - [x] 06.3, 6.21 and 6.26: the same for the married column of the happiness data (`sim_happiness(seed = 1977)`; age and happiness aren't random) and the grandparents (`set.seed(1)`). Before: m6.9 bA = -0.70, m6.11 b_GC = -0.79.
 - [x] 06.2, 6.13: the plants were simulated with Julia's random numbers. The notebook now uses R's data (`set.seed(71)`), as 07.4 does.

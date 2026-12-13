@@ -495,8 +495,9 @@ end
 md" #### Julia code snippet 6.11"
 
 # ╔═╡ 4c6c6163-0e2a-4ba0-9712-2480a5092fbb
-# As base R's `pairs()`: the names on the diagonal, scatter plots on both sides
-pairplot(df5; diag = :name, lower = :scatter)
+# As base R's `pairs()` of the raw variables: the names on the diagonal, scatter plots
+# on both sides
+pairplot(df4[:, [:kcal_per_g, :perc_fat, :perc_lactose]]; diag = :name, lower = :scatter)
 
 # ╔═╡ 941b7ad2-ee03-4089-b05b-df415eda890c
 md" #### Julia code snippet 6.12"
