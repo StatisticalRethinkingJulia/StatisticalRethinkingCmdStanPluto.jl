@@ -189,9 +189,9 @@ let
 	prior = repeat([1.0], N)
 	likelihood = [pdf(Binomial(9, p), 6) for p in p_grid]
 	unstd_posterior = likelihood .* prior
-	posterior = unstd_posterior / sum(unstd_posterior / N)	
+	posterior = unstd_posterior / sum(unstd_posterior)	# sums to 1, as in the book
 	f = Figure(;size = default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Posterior distribution of probability of water ($N points)",
+	ax = Axis(f[1, 1]; title="$N points",
 	    xlabel="probability of water", 
 	    ylabel="posterior probability")
 	lines!(p_grid, posterior)
@@ -220,14 +220,14 @@ let
     likelyhood = [pdf(Binomial(9, p), 6) for p in p_grid]
 
 	f = Figure(;size = default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel="probability of water", ylabel="posterior probability", title="$size points")
+	ax = Axis(f[1, 1]; xlabel="probability of water", ylabel="posterior probability", title="$size points, prior: 0 below 0.5")
     unstd_posterior = likelyhood .* prior1
-    posterior = unstd_posterior / sum(unstd_posterior / size)
+    posterior = unstd_posterior / sum(unstd_posterior)
 	lines!(p_grid, posterior)
 	scatter!(p_grid, posterior)
-	ax = Axis(f[1, 2]; xlabel="probability of water", ylabel="posterior probability", title="$size points")
+	ax = Axis(f[1, 2]; xlabel="probability of water", ylabel="posterior probability", title="$size points, prior: exp(-5|p - 0.5|)")
     unstd_posterior = likelyhood .* prior2
-    posterior = unstd_posterior / sum(unstd_posterior / size)
+    posterior = unstd_posterior / sum(unstd_posterior)
 	lines!(p_grid, posterior)
 	scatter!(p_grid, posterior)
 	f

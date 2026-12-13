@@ -202,7 +202,8 @@ let
     uni_dens = [pdf(Uniform(0, 1), p) for p in p_grid];
     posterior = bin_dens .* uni_dens
     posterior /= sum(posterior)
-	density!(posterior; color=(:blue, 0.2), strokecolor=:blue, strokewidth=2)
+	ax.xlabel = "probability of water"; ax.ylabel = "posterior probability"
+	lines!(p_grid, posterior; color=:blue, linewidth=2)
 	f
 end
 

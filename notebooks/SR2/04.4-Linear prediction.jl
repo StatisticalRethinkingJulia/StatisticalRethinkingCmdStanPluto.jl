@@ -67,20 +67,18 @@ md" #### Julia code snippet 4.39"
 
 # ╔═╡ 00bc00c5-981c-4158-aeb4-17437ac48fe4
 let
+	# As 4.39: the prior lines, with the y-axis from -100 to 400
 	f = Figure(;size=default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel="Weight [kg]", ylabel="Height [cm]", title="Possible prior regression lines")
-	hlow = Makie.hlines!([0, 272]; color=:darkred)
-	Makie.xlims!(extrema(d2.weight)...)
-	
+	ax = Axis(f[1, 1]; xlabel="weight", ylabel="height", title="b ~ dnorm(0,10)")
+	xlims!(extrema(d2.weight)...)
+	ylims!(-100, 400)
+	hlines!([0]; color=:black, linestyle=:dash)
+	hlines!([272]; color=:black, linewidth=0.5)
     x_mean = mean(d2.weight)
-
-	lin = lines!(d2.weight, a[1] .+ b[1] .* (d2.weight .- x_mean); color=:grey)
+	x = collect(extrema(d2.weight))
     for (α, β) ∈ zip(a, b)
-        lines!(d2.weight, α .+ β .* (d2.weight .- x_mean); color=(:grey, 0.3), linewidth=0.1)
+        lines!(x, α .+ β .* (x .- x_mean); color=(:black, 0.2))
     end
-	sca = scatter!(d2.weight, d2.height)
-	Legend(f[1, 2], [lin, sca, hlow], ["Possible prior lines", "Howell1 data", "Actual height range"])
-
 	f
 end
 
@@ -168,7 +166,16 @@ map4_3bs
 md" ## snippet 4.40"
 
 # ╔═╡ 6071f58d-29cc-4acc-83ee-5cc79f8bd230
-Makie.density(rand(LogNormal(0, 1), 4000))
+let
+	# As dens(rlnorm(1e4, 0, 1), xlim = c(0, 5), adj = 0.1)
+	b = rand(LogNormal(0, 1), 10_000)
+	f = Figure(;size=default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel="b", ylabel="Density")
+	density!(b; bandwidth = 0.1 * KernelDensity.default_bandwidth(b), npoints = 512,  # as R's density()
+		color=(:blue, 0.2), strokecolor=:blue, strokewidth=2)
+	xlims!(0, 5)
+	f
+end
 
 # ╔═╡ 2880d9f6-b2d4-4314-9009-92b61a030c32
 md" ### snippets 4.39 & 4.41"

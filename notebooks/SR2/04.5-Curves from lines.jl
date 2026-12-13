@@ -55,6 +55,7 @@ data{
     vector[N] weight_s;
     vector[N] weight_s2;
     vector[N] weight_s3;
+    real<lower=0> beta2_sd;    // 1 in m4.5, 10 in m4.6, as in the book
 }
 parameters{
     real alpha;
@@ -67,7 +68,7 @@ model{
     vector[N] mu;
     sigma ~ uniform( 0 , 50 );
     beta1 ~ lognormal( 0 , 1 );
-    beta2 ~ normal( 0 , 10 );
+    beta2 ~ normal( 0 , beta2_sd );
     beta3 ~ normal( 0 , 10 );
     alpha ~ normal( 178 , 20 );
     mu = alpha + beta1 * weight_s + beta2 * weight_s2 + beta3 * weight_s3;
@@ -76,7 +77,7 @@ model{
 ";
 
 # ╔═╡ f2e57abf-36d2-4aae-9176-23ff30630d7b
-md" #### Julia code snippet 4.65"
+md" #### The linear model (left panel of Figure 4.11; not a book snippet)"
 
 # ╔═╡ 4afec1ea-fc0b-11ea-1674-b59e51b9f027
 md" ##### Define the StanModel, etc,"
@@ -88,7 +89,8 @@ let
         :height => howell1.height, 
         :weight_s => howell1.weight_s,
         :weight_s2 => repeat([0.0], length(howell1.weight)),
-        :weight_s3 => repeat([0.0], length(howell1.weight))
+        :weight_s3 => repeat([0.0], length(howell1.weight)),
+        :beta2_sd => 10.0
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
     global m4_5s_1 = StanModel("m4.5s", stan4_5)
@@ -99,7 +101,7 @@ let
 end
 
 # ╔═╡ 67c95124-c98c-425d-b809-aaefdde83385
-md" #### Julia code snippet 4.66"
+md" #### Julia code snippets 4.65 - 4.66 (m4.5, with `b2 ~ normal(0, 1)`)"
 
 # ╔═╡ 4b0b60fa-fc0b-11ea-3929-0f0077415fc7
 let
@@ -108,8 +110,8 @@ let
         :height => howell1.height, 
         :weight_s => howell1.weight_s,
         :weight_s2 => howell1.weight_s2,
-        :weight_s3 => repeat([0.0], length(howell1.weight))
-
+        :weight_s3 => repeat([0.0], length(howell1.weight)),
+        :beta2_sd => 1.0
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
     global m4_5s_2 = StanModel("m4.5s", stan4_5)
@@ -120,7 +122,7 @@ let
 end
 
 # ╔═╡ 017a4e0a-cee7-4425-b321-363e02a7ee09
-md" #### Julia code snippet 4.67"
+md" #### Julia code snippet 4.69 (m4.6, with `b2 ~ normal(0, 10)`)"
 
 # ╔═╡ bd0521fc-4967-490d-842e-9660215c4949
 let
@@ -129,7 +131,8 @@ let
         :height => howell1.height, 
         :weight_s => howell1.weight_s,
         :weight_s2 => howell1.weight_s2,
-        :weight_s3 => howell1.weight_s3
+        :weight_s3 => howell1.weight_s3,
+        :beta2_sd => 10.0
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
     global m4_5s_3 = StanModel("m4.5s", stan4_5)
@@ -149,7 +152,7 @@ sigma   5.77 0.18   5.49   6.06
 ";
 
 # ╔═╡ 5ed82af0-ff8b-4314-9619-2b072bb46d72
-md" #### Julia code snippet 4.68"
+md" #### Summaries of the linear model, m4.5 and m4.6"
 
 # ╔═╡ 66c18c7c-0bfc-4299-92cc-052819b1aea9
 model_summary(quap4_5s_1_df, [:alpha, :beta1, :sigma])
@@ -161,82 +164,47 @@ model_summary(quap4_5s_2_df, [:alpha, :beta1, :beta2, :sigma])
 model_summary(quap4_5s_3_df, [:alpha, :beta1, :beta2, :beta3, :sigma])
 
 # ╔═╡ 4b2109c8-fc0b-11ea-0aed-2b80f6b14188
-md" #### Julia code snippets 4.69"
+md" #### Julia code snippets 4.67 - 4.68 (Figure 4.11)"
 
 # ╔═╡ 869225aa-b050-48fe-aa5e-7e6f7450f0ea
 let
-	mu_range = -2:0.1:2
-	res1 = link(quap4_5s_1_df, (r, x) -> r.alpha + r.beta1 * x, mu_range)
-	res1 = hcat(res1...)
-	m1, l1, u1 = estimparam(res1)
-	
-	res2 = link(quap4_5s_2_df, (r, x) -> r.alpha + r.beta1 * x + r.beta2 * x^2, mu_range)
-	res2 = hcat(res2...)
-	m2, l2, u2 = estimparam(res2)
-	
-	res3 = link(quap4_5s_3_df, (r, x) -> r.alpha + r.beta1 * x +r.beta2 * x^2 + r.beta3 * x^3, mu_range)
-	res3 = hcat(res3...)
-	m3, l3, u3 = estimparam(res3)
+	# As 4.67 - 4.68, for each of the three models: the mean of mu, the 89% interval of mu
+	# and the 89% interval of simulated heights
+	weight_seq = range(-2.2, 2; length=30)
+	models = [
+		("linear", quap4_5s_1_df, (r, x) -> r.alpha + r.beta1 * x),
+		("quadratic", quap4_5s_2_df, (r, x) -> r.alpha + r.beta1 * x + r.beta2 * x^2),
+		("cubic", quap4_5s_3_df, (r, x) -> r.alpha + r.beta1 * x + r.beta2 * x^2 + r.beta3 * x^3)]
+	PI89(v) = quantile(v, [0.055, 0.945])
 
 	f = Figure(;size=  default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel="weight_s", ylabel="height", title="....")
-	Makie.lines!(mu_range, m1)
-	Makie.band!(mu_range, l1, u1; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
+	for (i, (title, df, mu_f)) in enumerate(models)
+		mu = [[mu_f(r, x) for r in eachrow(df)] for x in weight_seq]
+		sim_height = [[rand(Normal(mu_f(r, x), r.sigma)) for r in eachrow(df)] for x in weight_seq]
+		mu_PI = PI89.(mu)
+		height_PI = PI89.(sim_height)
 
-	ax = Axis(f[1, 2]; xlabel="weight_s", ylabel="height", title="....")
-	Makie.lines!(mu_range, m2)
-	Makie.band!(mu_range, l2, u2; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
-
-	ax = Axis(f[1, 3]; xlabel="weight_s", ylabel="height", title="....")
-	Makie.lines!(mu_range, m3)
-	Makie.band!(mu_range, l3, u3; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
-	
+		ax = Axis(f[1, i]; xlabel="weight_s", ylabel="height", title)
+		scatter!(howell1.weight_s, howell1.height; color=(:blue, 0.3), markersize=5)
+		band!(weight_seq, first.(height_PI), last.(height_PI); color=(:grey, 0.3))
+		band!(weight_seq, first.(mu_PI), last.(mu_PI); color=(:grey, 0.6))
+		lines!(weight_seq, mean.(mu); color=:black)
+	end
 	f
 end
 
 # ╔═╡ 02467ecb-1d9a-4daf-92ba-bdd827352f7a
-md" #### Julia code snippet 4.71"
+md" #### Julia code snippets 4.70 - 4.71"
 
 # ╔═╡ 8d2760a0-7fb4-4c59-bc31-dd095221a3ad
 let
-	(mu_range) = -2:0.1:2
-	res1 = link(quap4_5s_1_df, (r, x) -> r.alpha + r.beta1 * x, mu_range)
-	res1 = hcat(res1...)
-	m1, l1, u1 = estimparam(res1)
-	
-	res2 = link(quap4_5s_2_df, (r, x) -> r.alpha + r.beta1 * x + r.beta2 * x^2, mu_range)
-	res2 = hcat(res2...)
-	m2, l2, u2 = estimparam(res2)
-	
-	res3 = link(quap4_5s_3_df, (r, x) -> r.alpha + r.beta1 * x +r.beta2 * x^2 + r.beta3 * x^3, mu_range)
-	res3 = hcat(res3...)
-	m3, l3, u3 = estimparam(res3)
-
-	scale_factor = [mu * std(howell1.weight) + mean(howell1.weight) for mu in -2:1:2]
-	xtick_labels = string.(round.(scale_factor, digits=2))
-	
+	# As 4.70 - 4.71: the data, with the standardized weights labelled on the natural scale
+	at = -2:1:2
+	labels = at .* std(howell1.weight) .+ mean(howell1.weight)
 	f = Figure(;size=  default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel="weight", ylabel="height", title="Linear regression line",
-		xticks=(-2:1:2, xtick_labels),)
-	Makie.lines!(mu_range, m1)
-	Makie.band!(mu_range, l1, u1; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
-
-	ax = Axis(f[1, 2]; xlabel="weight", ylabel="height", title="Quadratic regression line",
-		xticks=(-2:1:2, xtick_labels),)
-	Makie.lines!(mu_range, m2)
-	Makie.band!(mu_range, l2, u2; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
-
-	ax = Axis(f[1, 3]; xlabel="weight", ylabel="height", title="Cubic regression line",
-		xticks=(-2:1:2, xtick_labels),)
-	Makie.lines!(mu_range, m3)
-	Makie.band!(mu_range, l3, u3; color=:lightblue)
-	Makie.scatter!(howell1.weight_s, howell1.height, color=:darkred, markersize=5)
-	
+	ax = Axis(f[1, 1]; xlabel="weight", ylabel="height",
+		xticks=(at, string.(round.(labels, digits=1))))
+	scatter!(howell1.weight_s, howell1.height; color=(:blue, 0.5))
 	f
 end
 

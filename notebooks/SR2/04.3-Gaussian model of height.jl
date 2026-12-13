@@ -83,9 +83,9 @@ md" #### Julia code snippet 4.13"
 # ╔═╡ 2d816327-a0c3-46b4-8cbb-fd1cba7187b3
 let
 	f = Figure(;size=default_figure_resolution)
-	ax = Axis(f[1, 1];)
-	x = 0:0.1:50
-	lines!(pdf.(Uniform(0, 50), x))
+	ax = Axis(f[1, 1]; xlabel = "x", ylabel = "dunif(x, 0, 50)")
+	x = -10:0.1:60
+	lines!(x, pdf.(Uniform(0, 50), x))
 	f
 end
 
@@ -292,24 +292,28 @@ let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1])
 	#xlims!(100, 200)
+	ax.xlabel = "mu"; ax.ylabel = "sigma"
+	# A new, wider grid, as in the book
+	μ_list2 = range(150, 170; length=200)
+	σ_list2 = range(4, 20; length=200)
     log_likelihood = [
         sum(logpdf.(Normal(μ, σ), d3))
-            for μ ∈ μ_list, σ ∈ σ_list
+            for μ ∈ μ_list2, σ ∈ σ_list2
     ]
     log_prod = log_likelihood .+ [
         logpdf.(Normal(178, 20), μ) + logpdf(Uniform(0, 50), σ)
-            for μ ∈ μ_list, σ ∈ σ_list
+            for μ ∈ μ_list2, σ ∈ σ_list2
     ]
 
     max_prod = maximum(log_prod)
     prob2 = @. exp(log_prod - max_prod)
 
-    indices = collect(Iterators.product(1:length(μ_list), 1:length(σ_list)));
+    indices = collect(Iterators.product(1:length(μ_list2), 1:length(σ_list2)));
     sample2_idx = wsample(vec(indices), vec(prob2), 10_000; replace=true)
-    global sample2_μ = μ_list[first.(sample2_idx)]
-    global sample2_σ = σ_list[last.(sample2_idx)]
+    global sample2_μ = μ_list2[first.(sample2_idx)]
+    global sample2_σ = σ_list2[last.(sample2_idx)]
 
-    Makie.scatter!(sample2_μ, sample2_σ; alpha=0.1)
+    Makie.scatter!(sample2_μ, sample2_σ; markersize=4, color=(:blue, 0.1))
 	f
 end
 
@@ -319,12 +323,13 @@ md" #### Julia code snippet 4.25"
 # ╔═╡ 82c707a2-0340-430b-ab4f-624116610dec
 let
 	f = Figure(;size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Normal")
-    density!(sample2_σ)
+	# As dens(sample2.sigma, norm.comp=TRUE): the density and a normal with the same mean and sd
+	ax = Axis(f[1, 1]; xlabel="sample2.sigma", ylabel="Density")
+    density!(sample2_σ; color=(:blue, 0.2), strokecolor=:blue, strokewidth=2)
     μ = mean(sample2_σ)
     σ = std(sample2_σ)
-	x = 6:0.1:10
-    lines!(pdf.(Normal(μ, σ), x))
+	x = range(minimum(sample2_σ), maximum(sample2_σ); length=200)
+    lines!(x, pdf.(Normal(μ, σ), x); color=:black)
 	f
 end
 
@@ -399,7 +404,7 @@ parameters {
 }
 model {
   // Priors for mu and sigma
-  mu ~ normal(178, 1.0);
+  mu ~ normal(178, 0.1);
   sigma ~ uniform(0 , 50);
 
   // Observed heights
@@ -409,7 +414,7 @@ model {
 # ╔═╡ 8b6b8c45-a19a-46d4-89c4-a768472fac1c
 let
     data = Dict(:N => length(d2.height), :h => d2.height)
-    init = Dict(:mu => 180.0, :sigma => 50.0)
+    init = Dict(:mu => 178.0, :sigma => 20.0)
     m4_2s = StanModel("m4.2s", stan4_2)
     global q4_2s = quap(m4_2s; data, init)
     global fit4_2s = stan(m4_2s, Sample(); data, init)
@@ -433,15 +438,15 @@ end
 md" #### Julia code snippet 4.32"
 
 # ╔═╡ 7165d2f1-25f8-4d8b-a48e-3d2a3b607d52
-cov(hcat(chns4_2s[:mu], chns4_2s[:sigma]))
+NamedArray(q4_1s.vcov, (q4_1s.names, q4_1s.names))
 
 # ╔═╡ c8d3d6ce-dee1-4874-a657-a1ed65d436ab
 md" #### Julia code snippet 4.33"
 
 # ╔═╡ 5daaed2b-1a6c-4947-8f73-7ca99c11c5c6
 let
-    c = cov(hcat(chns4_2s[:mu], chns4_2s[:sigma]))
-    cov2cor(c, diag(c))
+    c = q4_1s.vcov
+    (diag = diag(c), cor = NamedArray(cov2cor(c, sqrt.(diag(c))), (q4_1s.names, q4_1s.names)))
 end
 
 # ╔═╡ a8c25ced-ff75-455e-bb99-b46e19f74157
@@ -449,7 +454,9 @@ md" #### Julia code snippet 4.34"
 
 # ╔═╡ 4588a47b-98e4-4ee4-abc9-4402337a1acf
 begin
-    samp_df = sample(post4_2s_df, 10_000)
+	# As extract.samples(m4.1, n = 1e4): draws from the quadratic approximation
+    samp_df = posterior_df(quap(m4_1s; data = (N = length(d2.height), height = d2.height),
+		init = (mu = 180.0, sigma = 10.0), draws = 10_000))
     first(samp_df, 5)
 end
 
@@ -464,12 +471,10 @@ md" #### Julia code snippet 4.36"
 
 # ╔═╡ efe78641-ae87-46dd-be6f-e18cbfa0b5ca
 let
-    data = hcat(chns4_2s[:mu], chns4_2s[:sigma])
-    μ = mean(data, dims=1)
-    σ = cov(data)
-    mvn = MvNormal(vec(μ), σ)
-    post = rand(mvn, 10_000);
-    mvn
+	# As mvrnorm(n = 1e4, mu = coef(m4.1), Sigma = vcov(m4.1))
+    mvn = MvNormal(q4_1s.mode, q4_1s.vcov)
+    post = rand(mvn, 10_000)
+    NamedArray(post[:, 1:5], (q4_1s.names, string.(1:5)))
 end
 
 # ╔═╡ Cell order:

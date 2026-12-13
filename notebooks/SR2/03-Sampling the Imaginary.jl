@@ -163,7 +163,7 @@ let
     likelihood = [pdf(Binomial(3, p), 3) for p in p_grid2];
     global posterior2 = likelihood .* prior
     posterior2 /= sum(posterior2)
-	global samples2 = sample(p_grid2, Weights(posterior2), 1000000; replace=true)
+	global samples2 = sample(p_grid2, Weights(posterior2), 10_000; replace=true)
 	hpdi(samples2)
 end
 
@@ -185,31 +185,17 @@ highest_posterior_interval = hpdi(samples2, alpha=0.5)
 # ╔═╡ b35c9437-d664-4af8-872f-08aa9f48958b
 let
 	f = Figure(;size=default_figure_resolution)
-	
-	pi = percentage_interval
-	hpi = highest_posterior_interval
-	k = kde(samples2, bandwidth=0.01)
-	
-	ax = Axis(f[1, 1]; xlabel="Proportion water (p)", ylabel="Density", title="50% percentile interval")
-	ylims!(0, 4)
-	xlims!(0, 1)
-	for i in 1:length(k.x)
-		if k.x[i] > pi[1] && k.x[i] < pi[2]
-			vlines!(k.x[i]; color=:lightblue, ymax=k.density[i]/4)
-		end
+	# As Figure 3.3: the posterior itself (as a density), with the intervals shaded
+	dens = posterior2 ./ step(p_grid2)
+	for (i, (title, int)) in enumerate([("50% percentile interval", percentage_interval),
+			("50% HPDI", highest_posterior_interval)])
+		ax = Axis(f[1, i]; xlabel="Proportion water (p)", ylabel="Density", title)
+		ylims!(0, 4.2)
+		xlims!(0, 1)
+		inside = int[1] .<= p_grid2 .<= int[2]
+		band!(p_grid2[inside], 0, dens[inside]; color=:lightblue)
+		lines!(p_grid2, dens; color=:darkblue, linewidth=3)
 	end
-	lines!(k.x, k.density; color=:darkblue, linewidth=3)
-	
-	ax = Axis(f[1, 2]; xlabel="Proportion water (p)", ylabel="Density", title="50% HPDI")
-	ylims!(0, 4)
-	xlims!(0, 1)
-	for i in 1:length(k.x)
-		if k.x[i] > hpi[1] && k.x[i] < hpi[2]
-			vlines!(k.x[i]; color=:lightblue, ymax=k.density[i]/4)
-		end
-	end
-	lines!(k.x, k.density; color=:darkblue, linewidth=3)
-
 	f
 end
 
@@ -224,7 +210,9 @@ md"### Julia code snippet 3.15"
 
 # ╔═╡ 30ad6d2c-cf5a-4c86-801e-af791439960b
 let
-	k = kde(samples2, bandwidth=0.01)
+	# As R's chainmode(samples, adj = 0.01): 0.01 times the default bandwidth, 512 points.
+	# With so small a bandwidth the mode is noisy, in R too (0.97 - 0.997 over seeds).
+	k = kde(samples2; bandwidth = 0.01 * KernelDensity.default_bandwidth(samples2), npoints = 512)
 	k.x[argmax(k.density)]
 end
 
@@ -261,25 +249,24 @@ md" #### Figure 3.2"
 # ╔═╡ 0c733bb4-ce48-477b-ac7d-23d2fb2aa7e3
 let
 	f = Figure(;size=default_figure_resolution)
+	# As Figure 3.4: the posterior with its mean, median and mode, and the loss function
+	dens = posterior2 ./ step(p_grid2)
+	estimates = [("mean", mean(samples2)), ("median", median(samples2)),
+		("mode", p_grid2[argmax(posterior2)])]
 
-	k = kde(samples2, bandwidth=0.01)
-
-	ax = Axis(f[1, 1]; xlabel="Proportion water (p)", ylabel="Density", title="50% percentile interval")
-	ylims!(0.0, 4)
+	ax = Axis(f[1, 1]; xlabel="Proportion water (p)", ylabel="Density",
+		title="Posterior with mean, median and mode")
+	ylims!(0.0, 4.2)
 	xlims!(0, 1)
-	vlines!(mean(samples2))
-	vlines!(median(samples2))
-	x = 0:0.01:1
-	lines!(k.x, k.density; linewidth=4)
-	text!("mean"; position=(0.788, 0.5), rotation = pi/2)
-	text!("median"; position=(0.88, 0.5), rotation = pi/2)
-	
-	ax = Axis(f[1, 2]; title="Loss function")
+	lines!(p_grid2, dens; linewidth=4)
+	for (i, (name, x)) in enumerate(estimates)
+		vlines!(x; color=:grey)
+		text!(x - 0.03, 0.5 + i; text=name, rotation = pi/2)
+	end
+
+	ax = Axis(f[1, 2]; xlabel="decision", ylabel="expected proportional loss", title="Loss function")
 	lines!(p_grid2, loss; linewidth=4)
-	vlines!(mean(samples2))
-	vlines!(median(samples2))
-	text!("mean"; position=(0.788, 0.5), rotation = pi/2)
-	text!("median"; position=(0.88, 0.5), rotation = pi/2)
+	scatter!([p_grid2[argmin(loss)]], [minimum(loss)]; markersize=15)
 	f
 end
 

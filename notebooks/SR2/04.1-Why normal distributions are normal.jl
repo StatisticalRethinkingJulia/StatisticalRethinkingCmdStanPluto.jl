@@ -46,9 +46,10 @@ md" #### Fig4.2."
 
 # ╔═╡ 142d846a-610f-4308-8622-be0f589374ba
 begin
-	noofsteps = 20
-	noofwalks = 15
-	pos = Array{Float64, 2}(rand(Uniform(-1, 1), noofsteps, noofwalks))
+	# As Figure 4.2: 100 random walks of 16 steps; row 1 is the start (0 steps)
+	noofsteps = 16
+	noofwalks = 100
+	pos = Array{Float64, 2}(rand(Uniform(-1, 1), noofsteps + 1, noofwalks))
 	pos[1, :] = zeros(noofwalks)
 	csum = cumsum(pos, dims=1)
 end;
@@ -59,9 +60,9 @@ md" ##### Plot and annotate the random walks."
 # ╔═╡ 2198aa92-300a-4503-a3cf-52eaa6f99b61
 let
 	f = Figure(;size=default_figure_resolution)
-	ax = Axis(f[1, 1:3]; title="$(size(csum, 2)) random walks of $(size(csum, 1)) steps", xticks = ([4, 8, 16], ["step 4", "step 8", "step 16"]))
+	ax = Axis(f[1, 1:3]; title="$(size(csum, 2)) random walks of $(size(csum, 1) - 1) steps", xticks = ([4, 8, 16], ["step 4", "step 8", "step 16"]))
 	for i in 1:size(csum, 2)
-		lines!(csum[:, i])
+		lines!(0:size(csum, 1) - 1, csum[:, i]; color = (:grey, 0.4))
 	end
 	vlines!([4, 8, 16]; color=:darkblue)
 		for (indx, step) in enumerate([4, 8, 16])
