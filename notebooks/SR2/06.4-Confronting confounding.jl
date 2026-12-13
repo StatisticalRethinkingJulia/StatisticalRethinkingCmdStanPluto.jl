@@ -165,7 +165,7 @@ model {
 	b_CY ~ normal(0, 2);
 	b_XY ~ normal(0, 2);
 	sigma ~ exponential(1);
-	mu = a+ b_CB * C + b_CY * C+ b_XY * X;
+	mu = a + b_CB * B + b_CY * C + b_XY * X;
 	Y ~ normal(mu, sigma);
 }
 ";
@@ -350,43 +350,8 @@ md" #### Julia code snippet 6.31"
 # ╔═╡ 56dad683-fc2f-4072-81aa-212505dc3733
 implied_independencies(dag_6_2)
 
-# ╔═╡ 969844e9-eb1c-41f5-83eb-44eef227bd2e
-stan6_16 = "
-data {
-	int N;
-	vector[N] W;
-	vector[N] D;
-	vector[N] S;
-	vector[N] A;
-	vector[N] M;
-}
-parameters {
-	real a;
-	real b_SW;
-	real b_SM;
-	real b_SA;
-	real b_AM;
-	real b_MD;
-	real b_AD;
-	real b_WD;
-	real<lower=0> sigma;
-}
-model {
-	vector[N] mu;
-	sigma ~ exponential(1);
-	mu = a + b_SW * S + b_SM * S + b_SA * A + b_AM * A + b_MD * M + b_WD * W;
-	D ~ normal(mu, sigma);
-}
-";
-
-# ╔═╡ 2313f571-0bc1-4f5d-ab1b-c22184545333
-let
-	global data2 = (N=nrow(df2), S=df2.S_s, W=df2.W_s, D=df2.D_s, A=df2.A_s, M=df2.M_s)
-	global m6_16s = StanModel("m6.16s", stan6_16)
-	global fit6_16s = stan(m6_16s, Sample(); data=data2)
-	fit_summary(fit6_16s, [:a, :b_SW, :b_SM, :b_SA, :b_AM, :b_MD,
-		:b_AD, :b_WD, :sigma])
-end
+# ╔═╡ 59d6e6f6-439c-475d-832a-0d88c7d87fdd
+md" Not in the book: the effect of W on D estimated with each adjustment set of 6.30, `{S}` (m6.17s) and `{A, M}` (m6.18s), with the priors of chapter 5. Both should show (almost) no effect of waffle houses on divorce."
 
 # ╔═╡ a47b79d1-a2b4-4dda-8889-2d776e18f2e7
 stan6_17 = "
@@ -404,6 +369,9 @@ parameters {
 }
 model {
 	vector[N] mu;
+	a ~ normal(0, 0.2);
+	b_SW ~ normal(0, 0.5);
+	b_WD ~ normal(0, 0.5);
 	sigma ~ exponential(1);
 	mu = a + b_SW * S + b_WD * W;
 	D ~ normal(mu, sigma);
@@ -412,6 +380,7 @@ model {
 
 # ╔═╡ 23b900e8-b26a-4cd6-8c72-78e4a05c37aa
 let
+	global data2 = (N=nrow(df2), S=df2.S_s, W=df2.W_s, D=df2.D_s, A=df2.A_s, M=df2.M_s)
 	global m6_17s = StanModel("m6.17s", stan6_17)
 	global fit6_17s = stan(m6_17s, Sample(); data=data2)
 	fit_summary(fit6_17s, [:a, :b_SW, :b_WD, :sigma])
@@ -435,6 +404,10 @@ parameters {
 }
 model {
 	vector[N] mu;
+	a ~ normal(0, 0.2);
+	b_MD ~ normal(0, 0.5);
+	b_AD ~ normal(0, 0.5);
+	b_WD ~ normal(0, 0.5);
 	sigma ~ exponential(1);
 	mu = a + b_MD * M + b_AD * A + b_WD * W;
 	D ~ normal(mu, sigma);
@@ -448,20 +421,11 @@ let
 	fit_summary(fit6_18s, [:a, :b_MD, :b_AD, :b_WD, :sigma])
 end
 
-# ╔═╡ 5b83ca88-dd93-48d9-96d9-2b53e667065b
-let
-	begin
-		(s1, p1) = plot_model_coef([fit6_16s, fit6_17s, fit6_18s], [:a, :b_SW, :b_SM, :b_SA, 
-			:b_AM, :b_MD, :b_AD, :b_WD, :sigma])
-		p1
-	end
-end
-
 # ╔═╡ 775596cc-8d09-4b67-9cc6-8e7a366845c3
 let
 	begin
-		(s1, p1) = plot_model_coef([fit6_17s, fit6_18s], [:a, :b_SW, :b_SM, :b_SA, 
-			:b_AM, :b_MD, :b_AD, :b_WD, :sigma])
+		(s1, p1) = plot_model_coef([fit6_17s, fit6_18s], [:a, :b_SW, :b_MD, :b_AD, :b_WD, :sigma];
+			title = "W -> D, adjusting for {S} (m6.17s) or {A, M} (m6.18s)")
 		p1
 	end
 end
@@ -523,11 +487,9 @@ end
 # ╠═f96a6a8e-df18-43bc-a07a-5ed4936a7c0e
 # ╟─9be16736-00b4-451c-98b5-9fcd2617094d
 # ╠═56dad683-fc2f-4072-81aa-212505dc3733
-# ╠═969844e9-eb1c-41f5-83eb-44eef227bd2e
-# ╠═2313f571-0bc1-4f5d-ab1b-c22184545333
+# ╟─59d6e6f6-439c-475d-832a-0d88c7d87fdd
 # ╠═a47b79d1-a2b4-4dda-8889-2d776e18f2e7
 # ╠═23b900e8-b26a-4cd6-8c72-78e4a05c37aa
 # ╠═04a27360-d31b-4a15-b688-e3c5e6692fd3
 # ╠═eced8349-3a74-487d-9acc-1b468a939dce
-# ╠═5b83ca88-dd93-48d9-96d9-2b53e667065b
 # ╠═775596cc-8d09-4b67-9cc6-8e7a366845c3

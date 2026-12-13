@@ -197,7 +197,7 @@ md" #### Julia code snippet 6.25 and 6.26"
 
 # ╔═╡ 76f8fb35-e3c8-437b-8f83-bc2bed62184f
 let
-	N = 2000
+	N = 200
 	b_GP = 1
 	b_GC = 0
 	b_PC = 1

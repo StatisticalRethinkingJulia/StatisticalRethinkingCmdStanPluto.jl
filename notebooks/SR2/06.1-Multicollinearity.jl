@@ -293,11 +293,9 @@ md" #### Julia code snippet 6.08"
 
 # ╔═╡ 96bc6f4e-4730-49e1-ad0a-a37a7bbd5774
 begin
+	# As 6.8: all 29 rows (the neocortex column, with its missing values, isn't used)
 	df4 = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
-	df4.lmass = log.(df4.mass)
-	df4 = filter(row -> !(row[:neocortex_perc] == "NA"), df4)
-	df4.neocortex_perc = parse.(Float64, df4.neocortex_perc)
-	scale_df_cols!(df4, [:kcal_per_g, :neocortex_perc, :lmass, :perc_fat, :perc_lactose])
+	scale_df_cols!(df4, [:kcal_per_g, :perc_fat, :perc_lactose])
 	df5 = DataFrame()
 	df5.K = df4.kcal_per_g_s
 	df5.F = df4.perc_fat_s
@@ -459,8 +457,8 @@ stddev = [rep_sim_coll(df6, r) for r in r_range]
 # ╔═╡ 14da1e75-bcbe-41f4-af28-b9cec3ffedd9
 let
 	f = Figure(;size=default_figure_resolution)
-	ax = Axis(f[1, 1])
-	scatter!(r_range, stddev)
+	ax = Axis(f[1, 1]; xlabel = "correlation", ylabel = "stddev")
+	lines!(r_range, stddev; linewidth = 2)
 	f
 end
 
