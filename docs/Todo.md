@@ -12,9 +12,6 @@ The book's Stan code (11.56, 11.59, rethinking's `Boxes_model` in 16.7) uses the
 
 ## Open issues
 
-- [ ] 06.1: the legs data (6.2, `set.seed(909)`) use Julia's random numbers, so m6.1 and m6.2 differ from the book (bl, br 0.98, 0.97 [0.21, 1.78]). 09.5 (9.29 - 9.30) uses the same simulation.
-- [ ] 06.3: the happiness data (6.21, `sim_happiness(seed = 1977)`) and the grandparents (6.26, `set.seed(1)`) use Julia's random numbers. m6.9 and m6.11 - m6.12 differ a little from the book.
-- [ ] 09.5: the data of 9.25 (`set.seed(41)`) use Julia's random numbers; m9.3 sigma 1.57 [1.62].
 - [ ] 06.1: 6.11 shows the standardized milk variables; R plots the raw ones.
 - [ ] Register StatisticalRethinkingCmdStanPlutoSupport 0.2.1 after 0.1.0 (JuliaRegistries/General#180021) is merged. #180011, the earlier request from the old repository location, is still open and should be closed.
 
@@ -159,8 +156,9 @@ Not run in R: 5.7 - 5.9 and 5.44 need dagitty. 5.30 fails in R on purpose (the m
 
 | | Notebook | R |
 |---|---|---|
-| m6.1 bl, br (legs) | 0.98, 0.97 (sd 2.0) | 0.21, 1.78 (sd 2.5) |
-| m6.2 bl | 1.94 | 1.99 |
+| 6.1 correlation of the selected proposals | -0.77 | -0.77 |
+| m6.1 bl, br (legs) | 0.25, 1.74 (sd 2.5) | 0.21, 1.78 (sd 2.5) |
+| m6.2 bl | 1.99 | 1.99 |
 | m6.3 bF | 0.86 +- 0.09 | 0.86 +- 0.08 |
 | m6.4 bL | -0.90 +- 0.08 | -0.90 +- 0.07 |
 | m6.5 bF, bL | 0.25, -0.67 | 0.24, -0.68 |
@@ -168,16 +166,18 @@ Not run in R: 5.7 - 5.9 and 5.44 need dagitty. 5.30 fails in R on purpose (the m
 | m6.6 p | 1.43 | 1.43 |
 | m6.7 a, bt, bf, sigma | 1.48, 0.00, -0.27, 1.44 | 1.48, 0.00, -0.27, 1.41 |
 | m6.8 a, bt, sigma | 1.38, 0.08, 1.78 | 1.38, 0.08, 1.75 |
-| m6.9 a[1], a[2], bA | -0.22, 1.22, -0.70 | -0.24, 1.26, -0.75 |
+| m6.9 a[1], a[2], bA | -0.23, 1.26, -0.75 | -0.24, 1.26, -0.75 |
 | m6.10 bA | 0.00 | 0.00 |
-| m6.11 b_PC, b_GC | 1.82, -0.79 | 1.79, -0.84 |
-| m6.12 b_PC, b_GC, b_U | 1.06, -0.02, 2.0 | 1.01, -0.04, 2.00 |
+| m6.11 b_PC, b_GC | 1.78, -0.84 | 1.79, -0.84 |
+| m6.12 b_PC, b_GC | 1.01, -0.04 | 1.01, -0.04 |
 
-The adjustment sets match the book: `{A}` or `{C}` for X -> Y (6.29), and `{A, M}` or `{S}` for W -> D (6.30); the implied conditional independencies match 6.31. In both m6.1 and m6.2, bl and br are unidentified and their sum is about 2 (Figure 6.2). See Open issues for the legs, happiness and grandparents data, and for 6.11.
+The adjustment sets match the book: `{A}` or `{C}` for X -> Y (6.29), and `{A, M}` or `{S}` for W -> D (6.30); the implied conditional independencies match 6.31. In both m6.1 and m6.2, bl and br are unidentified and their sum is about 2 (Figure 6.2). See Open issues for 6.11.
 
 - [x] 06.1, 6.8: the milk data were reduced to the 17 rows with a neocortex value (as 5.29 does), but chapter 6 uses all 29 rows. m6.3 - m6.5 now match the book (before: bF 0.83 and 0.21, with wider intervals).
 - [x] 06.1, 6.12: drawn as a line with axis labels, as in the book. It was labelled "6.13".
 - [x] 06.1, 6.11: StatisticalRethinkingCmdStanPlutoSupport's `pairplot` is called as base R's `pairs()`, with the names on the diagonal and scatter plots on both sides (`diag = :name, lower = :scatter`).
+- [x] 06.1, 6.1 and 6.2: the grant proposals (`set.seed(1914)`) and the legs (`set.seed(909)`) were simulated with Julia's random numbers; the notebook now uses R's data. Before: m6.1 bl, br = 0.98, 0.97.
+- [x] 06.3, 6.21 and 6.26: the same for the married column of the happiness data (`sim_happiness(seed = 1977)`; age and happiness aren't random) and the grandparents (`set.seed(1)`). Before: m6.9 bA = -0.70, m6.11 b_GC = -0.79.
 - [x] 06.2, 6.13: the plants were simulated with Julia's random numbers. The notebook now uses R's data (`set.seed(71)`), as 07.4 does.
 - [x] 06.3, 6.25: the grandparents simulation used N = 2000; the book uses 200.
 - [x] 06.4: **Bug fixed:** m6.13s (not a book model) used `b_CB * C + b_CY * C`, so `b_CB` and `b_CY` weren't identified; it now uses `b_CB * B`.
@@ -268,7 +268,7 @@ Notes on the R run: 9.8 - 9.10 are one function (`HMC2`) split over three boxes;
 | m8.3 (quap, 9.12) a[1], a[2], b[1], b[2], sigma | 0.887, 1.051, 0.132, -0.142, 0.110 | 0.887, 1.051, 0.132, -0.143, 0.109 |
 | m9.1 (9.14 - 9.18) a[1], a[2], b[1], b[2], sigma | 0.887, 1.050, 0.132, -0.142, 0.110 | 0.89, 1.05, 0.13, -0.14, 0.11 |
 | m9.2 (9.22 - 9.23) | wild chains, sigma in the hundreds | alpha sd 297, sigma 403 |
-| m9.3 (9.24) alpha, sigma | 0.06, 1.57 | 0.11, 1.62 |
+| m9.3 (9.24, y = -1, 1) alpha, sigma | 0.00, 1.61 | 0.11, 1.62 |
 | m9.4 (9.26) | a1 and a2 wander over hundreds, a1 + a2 about 0 | a1 -350, a2 350, R-hat 2.06 |
 | m9.5 (9.27) a1, a2 | about 0, sd about 6 | -0.14, 0.34, sd 6.7 |
 | m5.8s, m5.8s2 (9.29 - 9.30) | bl, br unidentified; br > 0 in m5.8s2 | the same |
@@ -278,6 +278,7 @@ Notes on the R run: 9.8 - 9.10 are one function (`HMC2`) split over three boxes;
 - [x] Added to 09.4: 9.12 (m8.3 with `quap()`), 9.17 (the settings and run time of each chain, read from CmdStan's output files, in place of R's `show()`) and 9.19 (`pairplot` of m9.1).
 - [x] Added to 09.5: 9.28 (the Cauchy example, one chain, with a trace plot) and 9.29 - 9.30 (m5.8s and m5.8s2, the leg-length model with `br` constrained to be positive, with density plots of `bl` and `br`).
 - [x] 09.1 - 09.5 used an `html"<style>…"` cell instead of `notebook_layout()`; all five now use `notebook_layout()`, with the same margins.
+- [x] 09.5: the legs (9.29 - 9.30, from 6.2) and the data of m9.4 (9.25, `set.seed(41)`) were simulated with Julia's random numbers; the notebook now uses R's.
 - [x] 09.5: m9.3 (9.24) used `alpha ~ normal(0, 1)` and m9.4 (9.26) `alpha ~ normal(0, 100)`; they now use the book's `normal(1, 10)` and `normal(0, 1000)`.
 - [x] 9.19: StatisticalRethinkingCmdStanPlutoSupport's `pairplot` drew scatter plots on the diagonal. It now draws the plot as rethinking's `pairs()`: densities on the diagonal, 200 draws above it and the correlations below it (a.1 and b.1: 0.19, as in R).
 
