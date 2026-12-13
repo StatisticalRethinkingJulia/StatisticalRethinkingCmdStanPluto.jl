@@ -8,4 +8,4 @@ Found while checking chapter 7 (December 2026). Snippets 7.13 - 7.18 were alread
 - [x] `sppnames` spelled `:hapilis`; it is now `:habilis`.
 - [x] GLM, GraphViz and SplitApplyCombine are no longer loaded.
 - [x] The `html"<style>…"` cell is replaced by `notebook_layout()`.
-- [ ] The lppd of m7.1 - m7.5 (1.30, 0.58, 0.67, 0.18, -1.25) is lower than the book's (2.49, 2.57, 3.68, 5.33, 14.09), and does not grow with the number of parameters. The notebook samples with Stan, so it averages over the whole posterior; the book uses `quap()`, whose draws stay close to the mode. m7.6 matches (39.5 vs 39.45). Using `quap()` here would reproduce the book's numbers.
+- [x] The lppd of m7.1 - m7.5 was lower than the book's and did not grow with the number of parameters, because the models were sampled with Stan, averaging over the whole posterior. They are now fitted with `quap()`, as in the book, and the lppd matches: 2.48, 2.62, 3.70, 5.31, 14.01, 39.49 (book: 2.49, 2.57, 3.68, 5.33, 14.09, 39.45).

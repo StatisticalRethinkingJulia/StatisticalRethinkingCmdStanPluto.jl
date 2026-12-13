@@ -235,21 +235,21 @@ let
 		data = (N = N, K = K, brain = df.brain_s, mass = mass)
 		
 		
+		# As the book, use the quadratic approximation (`quap`) of each model
 		if K < 6
 			m7_2s = StanModel("m7.2s", stan7_2)
+			init = (a = 0.5, b = zeros(K), log_sigma = 0.0)
 		else
-			m7_2s = StanModel("m7.2s", stan7_6)
+			m7_2s = StanModel("m7.6s", stan7_6)
+			init = (a = 0.5, b = zeros(K))
 		end
-		fit7_2s = stan(m7_2s, Sample(); data=data)
+		q7_2s = quap(m7_2s; data, init, seed = 1)
 
-		begin
-			global ndf7_2s = DataFrame(fit7_2s; nested = true)
-		end
+		global ndf7_2s = DataFrame(q7_2s.laplace; nested = true)
 
-		global log_lik = hcat(ndf7_2s.log_lik...)'
+		global log_lik = loglik(q7_2s)
 		lppd_res[K, :] = lppd(log_lik)
 		loo[K], loos[K], pk[K] = psisloo(log_lik)
-		K <3 && println(size(ndf7_2s), size(mass), size(df.brain_s), size(ndf7_2s.sigma))
 		lp = logprob(ndf7_2s, mass, df.brain_s, ndf7_2s.sigma, K)
 		deviance[K] = -2sum(lppd(lp))
 	end
