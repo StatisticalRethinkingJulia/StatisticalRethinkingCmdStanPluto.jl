@@ -339,6 +339,48 @@ md"### Julia code snippet 3.26"
 # ╔═╡ fd6783a7-3e40-4eb9-abf8-47c1978041f5
 w = [rand(Binomial(9, p)) for p in samples2]
 
+# ╔═╡ 84981d2d-6a4b-456b-9fb0-1debc52be3a1
+md" ## Practice problems"
+
+# ╔═╡ 9c64fcff-c717-4844-90fa-7d631fde3292
+md" #### Julia code snippet 3.27"
+
+# ╔═╡ de68684b-c9db-41ab-9e14-130862718334
+begin
+	p_grid_hw = range(0, 1; length = 1000)
+	prior_hw = ones(1000)
+	likelihood_hw = [pdf(Binomial(9, p), 6) for p in p_grid_hw]
+	posterior_hw = likelihood_hw .* prior_hw
+	posterior_hw ./= sum(posterior_hw)
+	Random.seed!(100)
+	samples_hw = sample(p_grid_hw, Weights(posterior_hw), 10_000; replace = true)
+end;
+
+# ╔═╡ 5f1d0072-7d61-4c9d-9c9e-dad08a32017e
+md" #### Julia code snippets 3.28 - 3.29"
+
+# ╔═╡ a5a87a91-94ec-4182-8104-6bb48da0e91f
+md" The birth data of the `homeworkch3` data set in R: the sex of the first and second child in 100 families (1 = boy)."
+
+# ╔═╡ 85bdf02f-84dc-4638-bbd3-4ade444fb41f
+begin
+	birth1 = [1,0,0,0,1,1,0,1,0,1,0,0,1,1,0,1,1,0,0,0,1,0,0,0,1,0,
+		0,0,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1,0,0,1,1,0,1,0,0,0,0,0,0,0,
+		1,1,0,1,0,0,1,0,0,0,1,0,0,1,1,1,1,0,1,0,1,1,1,1,1,0,0,1,0,1,1,0,
+		1,0,1,1,1,0,1,1,1,1]
+	birth2 = [0,1,0,1,0,1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,0,0,1,1,1,0,
+		1,1,1,0,1,1,1,0,1,0,0,1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,0,1,1,0,1,1,0,1,1,1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,1,0,0,1,1,
+		0,0,0,1,1,1,0,0,0,0]
+	length(birth1), length(birth2)
+end
+
+# ╔═╡ de4ee0e0-6459-477e-bb77-8c26d8f2c000
+md" #### Julia code snippet 3.30"
+
+# ╔═╡ 380102ec-706b-45c9-9995-9778684c18a5
+sum(birth1) + sum(birth2)
+
 # ╔═╡ Cell order:
 # ╟─5faf3ad5-cadf-44ec-813e-49a7a0ece7ef
 # ╟─66f0dc91-e720-4110-8f92-44dfb69738ed
@@ -408,3 +450,11 @@ w = [rand(Binomial(9, p)) for p in samples2]
 # ╠═5d5b2bbf-b27c-4679-9520-b318cdce0487
 # ╟─046170a4-344c-448f-8de0-025172dba30b
 # ╠═fd6783a7-3e40-4eb9-abf8-47c1978041f5
+# ╟─84981d2d-6a4b-456b-9fb0-1debc52be3a1
+# ╟─9c64fcff-c717-4844-90fa-7d631fde3292
+# ╠═de68684b-c9db-41ab-9e14-130862718334
+# ╟─5f1d0072-7d61-4c9d-9c9e-dad08a32017e
+# ╟─a5a87a91-94ec-4182-8104-6bb48da0e91f
+# ╠═85bdf02f-84dc-4638-bbd3-4ade444fb41f
+# ╟─de4ee0e0-6459-477e-bb77-8c26d8f2c000
+# ╠═380102ec-706b-45c9-9995-9778684c18a5

@@ -50,7 +50,7 @@ html"""
 """
 
 # ╔═╡ b26424bf-d206-4fb1-a2ab-222a8ffb80c7
-md" #### Julia code snippet 5.28"
+md" #### Julia code snippets 5.28 - 5.29 and 5.32"
 
 # ╔═╡ 06c94367-0b94-4aad-9130-01e0770ec821
 begin
@@ -60,6 +60,21 @@ begin
 	df.neocortex_perc = parse.(Float64, df.neocortex_perc)
 	scale_df_cols!(df, [:kcal_per_g, :neocortex_perc, :lmass])
 end;
+
+# ╔═╡ c17307be-e05c-46ff-947c-c5ce08e40b27
+md" #### Julia code snippet 5.31"
+
+# ╔═╡ f1656171-3999-4cbe-a0ef-d3a2c2a53fb1
+md" The raw `neocortex_perc` column has missing values (`NA`); the cell above keeps only the complete cases (snippet 5.32)."
+
+# ╔═╡ 2b5e5c75-6bf2-4952-832a-3722214a88ba
+CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';').neocortex_perc
+
+# ╔═╡ 991be457-61a5-4f07-8246-724d2bc5bd40
+md" #### Julia code snippets 5.30 and 5.33"
+
+# ╔═╡ a5375ade-8d9e-490a-86b6-ca0ef7007a6a
+md" The draft model m5.5_draft, fitted to the complete cases."
 
 # ╔═╡ 42777e16-30de-4e4e-8d90-0a4c42e2a5b3
 stan_5_5_draft = "
@@ -101,18 +116,27 @@ begin
 	model_summary(post5_5_drafts_df, [:a, :bN, :sigma])
 end
 
+# ╔═╡ 4099491a-70f3-4402-9391-73eea8de5551
+md" #### Julia code snippet 5.34"
+
+# ╔═╡ 4dcdc17b-8bfb-4f2b-9a78-bd75218bafce
+md" Lines drawn from the priors of m5.5_draft: with `a ~ Normal(0, 1)` and `bN ~ Normal(0, 1)` many are impossibly steep."
+
 # ╔═╡ eb13b755-0024-45fc-ab03-3e05c2a2b3b7
 let
-	begin
-		f = Figure(;size=default_figure_resolution)
-		ax = Axis(f[1, 1]; title="m5.5.drafts: a ~ Normal(0, 1), bN ~ Normal(0, 1)")
-		x = -2:0.01:2
-		for j in 1:100
-			y = post5_5_drafts_df[j, :a] .+ post5_5_drafts_df[j, :bN]*x
-			lines!(x, y, color=:lightgrey)
-		end
-		f
+	Random.seed!(1)
+	a = rand(Normal(0, 1), 50)
+	bN = rand(Normal(0, 1), 50)
+	f = Figure(;size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="m5.5_draft: a ~ Normal(0, 1), bN ~ Normal(0, 1)",
+		xlabel="neocortex percent (std)", ylabel="kilocal per g (std)")
+	x = [-2, 2]
+	for j in 1:50
+		lines!(x, a[j] .+ bN[j] .* x; color=(:black, 0.3))
 	end
+	xlims!(ax, -2, 2)
+	ylims!(ax, -2, 2)
+	f
 end
 
 # ╔═╡ 9f39524d-e4b0-4909-97a0-059bf46386f5
@@ -771,10 +795,17 @@ end
 # ╠═d65dd2b2-fc58-11ea-2300-4db47ec9a789
 # ╟─b26424bf-d206-4fb1-a2ab-222a8ffb80c7
 # ╠═06c94367-0b94-4aad-9130-01e0770ec821
+# ╟─c17307be-e05c-46ff-947c-c5ce08e40b27
+# ╟─f1656171-3999-4cbe-a0ef-d3a2c2a53fb1
+# ╠═2b5e5c75-6bf2-4952-832a-3722214a88ba
+# ╟─991be457-61a5-4f07-8246-724d2bc5bd40
+# ╟─a5375ade-8d9e-490a-86b6-ca0ef7007a6a
 # ╠═42777e16-30de-4e4e-8d90-0a4c42e2a5b3
 # ╟─5f478a40-3e55-4f49-9d90-6de96aeaf92d
 # ╠═cb3c4aea-7b3b-4c93-b807-b4393d7d0b4c
 # ╠═a23527fb-8e69-48e4-934b-df9d01dbbc0a
+# ╟─4099491a-70f3-4402-9391-73eea8de5551
+# ╟─4dcdc17b-8bfb-4f2b-9a78-bd75218bafce
 # ╠═eb13b755-0024-45fc-ab03-3e05c2a2b3b7
 # ╟─9f39524d-e4b0-4909-97a0-059bf46386f5
 # ╠═b35b41bd-8752-4b13-8745-7c24754f6768

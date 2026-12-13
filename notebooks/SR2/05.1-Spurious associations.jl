@@ -758,7 +758,7 @@ end
 	
 
 # ╔═╡ 7cc2addc-77d4-4405-9867-3380f3c36d79
-md" #### Julia code snippet 5.15"
+md" #### Julia code snippet 5.15 (the `link` part)"
 
 # ╔═╡ 0a68e7e4-bf56-454c-9489-f704d56d374c
 begin
@@ -772,6 +772,12 @@ begin
 	div_df.u = u
 	div_df
 end
+
+# ╔═╡ 602b0811-f53a-4224-8e1e-8c4971f85472
+md" #### Julia code snippets 5.16 - 5.17"
+
+# ╔═╡ c20b9efc-654d-460d-ab08-6776562cc2fc
+md" Posterior predictions against the observed divorce rates; a few states are labelled, as `identify()` does in R."
 
 # ╔═╡ e9530376-06ac-4e85-8cd1-b8f9f9f6ec1b
 let
@@ -798,6 +804,24 @@ let
 	    ["Predicted ~ observed values", "Prediction == observed values"])
 
 	f
+end
+
+# ╔═╡ ddd8afb9-e5bd-4a17-927b-2142409a34b5
+md" #### Julia code snippet 5.18"
+
+# ╔═╡ 8dcd5654-7087-4078-b3d7-8867a0838b8e
+md" A spurious association: `x_spur` depends on `x_real`, and `y` depends only on `x_real`. On its own `x_spur` predicts `y`; together with `x_real` its coefficient goes to about zero."
+
+# ╔═╡ 81752010-1531-4c78-a2c0-5fe45f9acb13
+let
+	Random.seed!(1)
+	N = 100
+	x_real = rand(Normal(), N)
+	x_spur = rand.(Normal.(x_real))
+	y = rand.(Normal.(x_real))
+	d = DataFrame(; y, x_real, x_spur)
+	(x_spur_alone = coef(lm(@formula(y ~ x_spur), d))[2],
+	 both = coef(lm(@formula(y ~ x_real + x_spur), d))[2:3])
 end
 
 # ╔═╡ da451143-cb64-4bc0-b8f9-8ff4614c521d
@@ -885,19 +909,29 @@ end
 
 
 # ╔═╡ c98dbd9b-9b38-446a-8da9-a7d69ea29956
-md" #### Julia code snippet 5.22"
+md" #### Julia code snippet 5.20"
 
 # ╔═╡ 2a353988-ea2c-4d82-8ec7-2c7f0c843f19
 a_seq = range(-2, stop=2, length=30);
 
 # ╔═╡ 33242df0-b647-4974-9cac-b5692ce8100e
-md" #### Julia code snippet 5.23"
+md" #### Julia code snippet 5.21 (and 5.25 - 5.27)"
+
+# ╔═╡ 1741bcb5-af00-4515-8950-509a95ad071c
+md" Simulate M from A, then D from A and the simulated M, for every posterior draw. This is what `sim(m5.3_A, data=sim_dat, vars=c(\"M\",\"D\"))` does, written out as in snippets 5.25 - 5.27."
 
 # ╔═╡ 42f32805-f566-4531-9cd8-b35dc2a3c876
-m_sim, d_sim = simulate(post5_3_As_df, [:aM, :bAM, :sigma_M], a_seq, [:bM, :sigma]);
+begin
+	Random.seed!(1)
+	# A -> M
+	m_sim = [rand(Normal(r.aM + r.bAM * a, r.sigma_M)) for r in eachrow(post5_3_As_df), a in a_seq]
+	# A -> D and A -> M -> D
+	d_sim = [rand(Normal(r.a + r.bA * a_seq[i] + r.bM * m_sim[j, i], r.sigma))
+		for (j, r) in enumerate(eachrow(post5_3_As_df)), i in eachindex(a_seq)]
+end;
 
 # ╔═╡ 1e27e6f3-39e9-4e30-b20e-0aa63aa28ce4
-md" ##### As above, below cells are for the `Overthinking` box/"
+md" ##### Means of the simulated M and D for each value of A."
 
 # ╔═╡ 92e2a574-2b33-417a-af95-3ad223006dcb
 mean(m_sim; dims=1)
@@ -905,23 +939,12 @@ mean(m_sim; dims=1)
 # ╔═╡ 68552c4c-1dac-46d2-a7fd-7b5f0113aa63
 mean(d_sim; dims=1)
 
-# ╔═╡ c3fb61a1-c86c-46d9-9d69-36346c3eda67
-let
-	df = post5_3_As_df
-	coefs = [:aM, :bAM, :sigma_M]
-	coefs_ext = [:bM, :sigma]
-	var_seq = -2:1:2
-	m1 = [df[j, coefs[1]] + df[j, coefs[2]] * var_seq[i] for j in 1:4000, i in 1:5]
-	m2 = [df[j, coefs_ext[1]] * m_sim[j, i] for j in 1:4000, i in 1:5]
-	[mean(m1; dims=1); mean(m2; dims=1); mean(m1 + m2; dims=1)]
-end
-
 # ╔═╡ 4a75c36f-3a7f-4d74-9253-6717789d82d6
-md" #### Julia code snippet 5.24"
+md" #### Julia code snippet 5.22"
 
 # ╔═╡ 8c14e485-7a51-4f47-b787-ed6675d80d53
 let
-	f = Figure(resulution=default_figure_resolution)
+	f = Figure(; size=default_figure_resolution)
 	ax = Axis(f[1, 1]; xlabel="Manipulated A", ylabel="Counterfactual D",
 		title="Total counterfactual effect of A on D", yticks=-2:1:2)
 	
@@ -938,8 +961,26 @@ let
 	f
 end
 
+# ╔═╡ 9c438e8c-451e-4271-a472-a086e87a8d1c
+md" #### Julia code snippet 5.23"
+
+# ╔═╡ b2b23dbe-4c07-4dfc-88a4-0397cf935564
+md" The expected effect on D of changing the median age of marriage from 20 to 30 (standardized with mean 26.1 and sd 1.24)."
+
+# ╔═╡ 475ef59a-2f2c-49e0-b225-6f9fc7ec4f82
+let
+	a2 = ([20, 30] .- 26.1) ./ 1.24
+	Random.seed!(2)
+	m2 = [rand(Normal(r.aM + r.bAM * a, r.sigma_M)) for r in eachrow(post5_3_As_df), a in a2]
+	d2 = [rand(Normal(r.a + r.bA * a2[i] + r.bM * m2[j, i], r.sigma))
+		for (j, r) in enumerate(eachrow(post5_3_As_df)), i in 1:2]
+	mean(d2[:, 2] .- d2[:, 1])
+end
+
 # ╔═╡ 69c6e338-4450-458b-91a6-eeb08f91cb54
-md" ##### M -> D"
+md" #### Julia code snippet 5.24
+
+Manipulating M (with A = 0): the effect of M on D."
 
 # ╔═╡ 44ef03ae-e9fa-4de6-a669-b7b5b46b0346
 let
@@ -1059,7 +1100,12 @@ end
 # ╠═611061ef-10f7-43cb-8af9-3227abf43c45
 # ╟─7cc2addc-77d4-4405-9867-3380f3c36d79
 # ╠═0a68e7e4-bf56-454c-9489-f704d56d374c
+# ╟─602b0811-f53a-4224-8e1e-8c4971f85472
+# ╟─c20b9efc-654d-460d-ab08-6776562cc2fc
 # ╠═e9530376-06ac-4e85-8cd1-b8f9f9f6ec1b
+# ╟─ddd8afb9-e5bd-4a17-927b-2142409a34b5
+# ╟─8dcd5654-7087-4078-b3d7-8867a0838b8e
+# ╠═81752010-1531-4c78-a2c0-5fe45f9acb13
 # ╟─da451143-cb64-4bc0-b8f9-8ff4614c521d
 # ╠═d6e3deba-5c57-4b8b-bfa4-c81fccd2aa9c
 # ╠═68ea52fe-c06a-49bc-bede-b68bf4af2e86
@@ -1070,12 +1116,15 @@ end
 # ╟─c98dbd9b-9b38-446a-8da9-a7d69ea29956
 # ╠═2a353988-ea2c-4d82-8ec7-2c7f0c843f19
 # ╟─33242df0-b647-4974-9cac-b5692ce8100e
+# ╟─1741bcb5-af00-4515-8950-509a95ad071c
 # ╠═42f32805-f566-4531-9cd8-b35dc2a3c876
 # ╟─1e27e6f3-39e9-4e30-b20e-0aa63aa28ce4
 # ╠═92e2a574-2b33-417a-af95-3ad223006dcb
 # ╠═68552c4c-1dac-46d2-a7fd-7b5f0113aa63
-# ╠═c3fb61a1-c86c-46d9-9d69-36346c3eda67
 # ╟─4a75c36f-3a7f-4d74-9253-6717789d82d6
 # ╠═8c14e485-7a51-4f47-b787-ed6675d80d53
+# ╟─9c438e8c-451e-4271-a472-a086e87a8d1c
+# ╟─b2b23dbe-4c07-4dfc-88a4-0397cf935564
+# ╠═475ef59a-2f2c-49e0-b225-6f9fc7ec4f82
 # ╠═69c6e338-4450-458b-91a6-eeb08f91cb54
 # ╠═44ef03ae-e9fa-4de6-a669-b7b5b46b0346

@@ -420,7 +420,7 @@ md" #### Julia code snippet 6.11"
 pairplot(df5)
 
 # ╔═╡ 941b7ad2-ee03-4089-b05b-df415eda890c
-md" ## Julia code snippet 6.13"
+md" #### Julia code snippet 6.12"
 
 # ╔═╡ 9b74bd87-10bb-4b63-b3ad-29a5734a68c3
 let

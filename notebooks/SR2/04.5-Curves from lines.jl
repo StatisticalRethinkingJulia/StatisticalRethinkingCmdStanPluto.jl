@@ -288,7 +288,7 @@ let
 end
 
 # ╔═╡ 53e977f8-a245-4101-9395-c9cacb1a5ca7
-md" ## snippet 4.76"
+md" #### Julia code snippet 4.76"
 
 # ╔═╡ 6175ab8f-8d70-4e11-950a-210796ee62fe
 stan4_7 = "
@@ -338,7 +338,7 @@ begin
 end
 
 # ╔═╡ d50b4ff5-f472-48aa-8dd7-27d14930bcae
-md" ### snippet 4.77"
+md" #### Julia code snippet 4.77"
 
 # ╔═╡ e4154abf-3510-478b-b006-a3cd1139519c
 begin
@@ -355,7 +355,7 @@ begin
 end
 
 # ╔═╡ d506d2cd-628e-464e-b510-b8c51b37cb40
-md" ### snippet 4.78"
+md" #### Julia code snippet 4.78"
 
 # ╔═╡ 2f44287f-790c-4141-a406-bb24bef30879
 let
@@ -368,6 +368,43 @@ let
 	Makie.lines!(df.year, m)
 	Makie.band!(Int.(df.year), l, u; color=(:orange, 0.3))
 	f
+end
+
+# ╔═╡ 86bc17da-51a2-4a03-8de6-1f52994203f5
+md" #### Julia code snippet 4.79"
+
+# ╔═╡ 11e1a269-ccb3-4ef4-a9a4-6e6e4d7ae9dc
+md" m4.7alt: the same spline with the linear model written out per observation (in R with `sapply`, here with a loop), and the prior `a ~ normal(100, 1)` the book uses for it."
+
+# ╔═╡ 98c6a272-11f8-4f78-8fa9-d027b901394c
+stan4_7alt = "
+data {
+    int n;
+    int k;
+    array[n] int doy;
+    matrix[n, k] B;
+}
+parameters {
+    real a;
+    vector[k] w;
+    real<lower=0> sigma;
+}
+model {
+    vector[n] mu;
+    for (i in 1:n)
+        mu[i] = a + sum(B[i] .* w');
+    a ~ normal(100, 1);
+    w ~ normal(0, 10);
+    sigma ~ exponential(1);
+    doy ~ normal(mu, sigma);
+}
+";
+
+# ╔═╡ 4a3067b1-c622-4aa9-b66d-d06f9ab1c951
+begin
+	m4_7alts = StanModel("m4.7alts", stan4_7alt)
+	fit4_7alts = stan(m4_7alts, Sample(); data = data1, seed = 1)
+	fit_summary(fit4_7alts, [:a, :sigma])
 end
 
 # ╔═╡ 75ecc407-8451-4c33-b681-c50bc00c1546
@@ -417,4 +454,8 @@ md" ## End of clip-04-72-79s.jl"
 # ╠═e4154abf-3510-478b-b006-a3cd1139519c
 # ╟─d506d2cd-628e-464e-b510-b8c51b37cb40
 # ╠═2f44287f-790c-4141-a406-bb24bef30879
+# ╟─86bc17da-51a2-4a03-8de6-1f52994203f5
+# ╟─11e1a269-ccb3-4ef4-a9a4-6e6e4d7ae9dc
+# ╠═98c6a272-11f8-4f78-8fa9-d027b901394c
+# ╠═4a3067b1-c622-4aa9-b66d-d06f9ab1c951
 # ╟─75ecc407-8451-4c33-b681-c50bc00c1546

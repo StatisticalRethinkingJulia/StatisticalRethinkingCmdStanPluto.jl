@@ -1,11 +1,17 @@
 # Todo: smaller gaps in other notebooks
 
-Book code boxes without a numbered snippet in the notebooks (December 2026). Some may be present without a label.
+Book code boxes without a numbered snippet in the notebooks (December 2026).
 
-- [ ] 03-Sampling the Imaginary.jl: 3.27 - 3.30 (the data for the practice problems).
-- [ ] 04.5-Curves from lines.jl: 4.79 (m4.7alt, the spline written with `sapply`).
-- [ ] 05.1-Spurious associations.jl: 5.16 - 5.18, 5.20, 5.21 and 5.25 - 5.27 (counterfactual and posterior prediction plots).
-- [ ] 05.2-Masked relationships.jl: 5.29 - 5.34 (the milk data and the first models).
-- [ ] 06.1-Multicollinearity.jl: 6.12.
+- [x] 03-Sampling the Imaginary.jl: 3.27 - 3.30 (the data for the practice problems) are added; `sum(birth1) + sum(birth2)` = 111, as in the book.
+- [x] 04.5-Curves from lines.jl: 4.79 (m4.7alt) is added, with the linear model written as a loop and `a ~ normal(100, 1)`. The headings of 4.76 - 4.78 are now in the same style as the rest.
+- [x] 05.1-Spurious associations.jl:
+  - 5.16 - 5.17 were there without a label; 5.18 (the simulated spurious association) is added.
+  - The counterfactual cells were labelled 5.22 - 5.24 but held 5.20 - 5.22; they are relabelled, and 5.23 (the effect of A from 20 to 30, -4.5) is added.
+  - **Bug fixed:** the counterfactual D was simulated with `simulate(post5_3_As_df, [:aM, :bAM, :sigma_M], a_seq, [:bM, :sigma])`, which uses the intercept and slope of the A -> M model (`aM`, `bAM`) for D instead of `a` and `bA`. The cell now simulates M and D by hand, as snippets 5.25 - 5.27 do. The "Overthinking" cell that split up the wrong simulation is removed.
+- [x] 05.2-Masked relationships.jl: 5.29 - 5.34 are labelled; 5.31 (the raw `neocortex_perc` column) is added. **Bug fixed:** the 5.34 plot, titled with the priors, drew its lines from the posterior; it now draws them from the priors.
+- [x] 06.1-Multicollinearity.jl: 6.12 was there, labelled "6.13".
+- [ ] StatisticalRethinkingCmdStanPlutoSupport: `simulate(df, coefs, var_seq, coefs_ext)` uses `coefs[1]` and `coefs[2]` for both the mediator and the outcome, so it can't express the A -> M -> D model of 5.21. Either give it the outcome's intercept and slope separately or remove it.
+- [ ] 05.1 still defines `simulate2()` (a copy of that support function) without using it, and uses an `html"<style>…"` cell instead of `notebook_layout()`.
+- [ ] 05.1, 5.15: the `sim()` part (`D_sim`, the prediction intervals) is not in the notebook.
 
 Not a gap: 15.33 - 15.39 are empty in `book_code_boxes.txt` (the cats example, 15.25 - 15.31, is in 15-Missing data and other opportunities.jl).
