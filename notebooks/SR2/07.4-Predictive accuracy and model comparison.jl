@@ -275,34 +275,10 @@ waic(ll6_7)
 md" #### Julia code snippet 7.26"
 
 # ╔═╡ 4e3217eb-6248-4742-8823-eb188f3a6638
-md" `compare()` lists the models from best to worst by WAIC (or PSIS), with standard errors (`SE`), differences with the best model (`dWAIC`), the standard errors of those differences (`dSE`), the penalties (`pWAIC`) and the Akaike weights, as R's `compare()` does."
-
-# ╔═╡ 9e7ba215-1bd6-47a7-94ef-b0e212eae35b
-# `lls`: one matrix of log likelihoods (draws × observations) per model
-function compare(lls::AbstractVector, names; criterion::Symbol = :WAIC)
-	pointwise = map(lls) do ll
-		if criterion == :WAIC
-			w = waic(ll; pointwise = true)
-			(value = w.WAIC, penalty = w.penalty)
-		else
-			_, loos, _ = psisloo(ll)
-			(value = -2 .* loos, penalty = lppd(ll) .- loos)
-		end
-	end
-	n = length(pointwise[1].value)
-	total = [sum(p.value) for p in pointwise]
-	best = argmin(total)
-	se = [sqrt(n * var(p.value)) for p in pointwise]
-	dse = [sqrt(n * var(p.value .- pointwise[best].value)) for p in pointwise]
-	d = total .- total[best]
-	weight = exp.(-d ./ 2) ./ sum(exp.(-d ./ 2))
-	df = DataFrame(:model => names, criterion => total, :SE => se, Symbol(:d, criterion) => d,
-		:dSE => dse, Symbol(:p, criterion) => [sum(p.penalty) for p in pointwise], :weight => weight)
-	sort!(df, criterion)
-end
+md" `compare_models()` from StatisticalRethinkingCmdStanPlutoSupport lists the models from best to worst by WAIC (or PSIS), with standard errors (`SE`), differences with the best model (`dWAIC`), the standard errors of those differences (`dSE`), the penalties (`pWAIC`) and the Akaike weights, as R's `compare()` does."
 
 # ╔═╡ 540df381-52ac-4cc9-874d-85604494bcc3
-compare([ll6_6, ll6_7, ll6_8], [:m6_6, :m6_7, :m6_8])
+compare_models("m6.6" => ll6_6, "m6.7" => ll6_7, "m6.8" => ll6_8)
 
 # ╔═╡ 2372621f-d609-4e5b-8025-12b05976b9ab
 md" #### Julia code snippet 7.27"
@@ -333,10 +309,11 @@ md" Filled points: in-sample deviance. Open points: WAIC, with its standard erro
 
 # ╔═╡ 1a62cfa7-8e61-460e-8728-6434058980f3
 let
-	cmp = compare([ll6_6, ll6_7, ll6_8], [:m6_6, :m6_7, :m6_8])
-	dev = [-2sum(lppd(ll)) for ll in [ll6_6, ll6_7, ll6_8]][indexin(cmp.model, [:m6_6, :m6_7, :m6_8])]
+	cmp = compare_models("m6.6" => ll6_6, "m6.7" => ll6_7, "m6.8" => ll6_8)
+	lls = Dict("m6.6" => ll6_6, "m6.7" => ll6_7, "m6.8" => ll6_8)
+	dev = [-2sum(lppd(lls[m])) for m in cmp.model]
 	f = Figure(; size = default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel = "deviance", yticks = (1:3, string.(cmp.model)), yreversed = true,
+	ax = Axis(f[1, 1]; xlabel = "deviance", yticks = (1:3, cmp.model), yreversed = true,
 		title = "Comparison of the fungus models")
 	y = 1:3
 	rangebars!(ax, y, cmp.WAIC .- cmp.SE, cmp.WAIC .+ cmp.SE; direction = :x, color = :black)
@@ -422,7 +399,7 @@ end
 md" #### Julia code snippet 7.33"
 
 # ╔═╡ a71371cc-4b84-4ee9-98c1-509e48d8bfdf
-compare([ll5_1, ll5_2, ll5_3], [:m5_1, :m5_2, :m5_3]; criterion = :PSIS)
+compare_models("m5.1" => ll5_1, "m5.2" => ll5_2, "m5.3" => ll5_3; criterion = :PSIS)
 
 # ╔═╡ c33cd042-0bab-4982-b292-f00457a7e730
 pk_qualify(psisloo(ll5_3)[3])
@@ -497,7 +474,7 @@ let
 end
 
 # ╔═╡ f63eff8c-ed31-44bd-9505-1ccf0bf8c738
-compare([ll5_3, ll5_3t], [:m5_3, :m5_3t]; criterion = :PSIS)
+compare_models("m5.3" => ll5_3, "m5.3t" => ll5_3t; criterion = :PSIS)
 
 # ╔═╡ Cell order:
 # ╟─7acf1b33-5779-498a-b2f0-f1746a699784
@@ -537,7 +514,6 @@ compare([ll5_3, ll5_3t], [:m5_3, :m5_3t]; criterion = :PSIS)
 # ╠═2b2db905-7397-43f4-9f85-664c8327ece9
 # ╟─e0657eb1-4c98-4c66-a7a3-81f85d7887c3
 # ╟─4e3217eb-6248-4742-8823-eb188f3a6638
-# ╠═9e7ba215-1bd6-47a7-94ef-b0e212eae35b
 # ╠═540df381-52ac-4cc9-874d-85604494bcc3
 # ╟─2372621f-d609-4e5b-8025-12b05976b9ab
 # ╠═1ce8293b-d868-4c33-8243-6c3a0cc6954b

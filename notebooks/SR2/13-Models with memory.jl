@@ -37,36 +37,6 @@ md"
 # ╔═╡ 1b2b6ee5-c237-4089-b39d-f1c210fbfcca
 md" ##### Functions used in several sections."
 
-# ╔═╡ 85cac9e9-0ec5-4587-9c27-16aa3595e77a
-# Pointwise log likelihood (draws × observations)
-loglik(fit) = Matrix(select(posterior_df(fit), r"^log_lik"))
-
-# ╔═╡ 08598c09-1f45-4314-9f2e-f6ca448afb21
-# Compare models as R's `compare()` does. `criterion` is :WAIC or :PSIS.
-function compare_models(models::Pair...; criterion = :PSIS)
-	res = map(collect(models)) do (name, fit)
-		ll = loglik(fit)
-		lpd = lppd(ll)
-		elpd = criterion == :PSIS ? psisloo(ll)[2] : lpd .- var2.(eachcol(ll))
-		(; name, ic = -2 .* elpd, penalty = sum(lpd .- elpd))
-	end
-	sort!(res; by = r -> sum(r.ic))
-	se(x) = sqrt(length(x) * var2(x))
-	best = res[1].ic
-	d = [sum(r.ic) - sum(best) for r in res]
-	w = exp.(-0.5 .* d)
-	# The standard error of a difference needs the same observations in both models
-	dse(r, i) = i == 1 || length(r.ic) != length(best) ? missing :
-		round(se(r.ic .- best); digits = 1)
-	DataFrame("model" => [r.name for r in res],
-		string(criterion) => [round(sum(r.ic); digits = 1) for r in res],
-		"SE" => [round(se(r.ic); digits = 1) for r in res],
-		"d$(criterion)" => round.(d; digits = 1),
-		"dSE" => [dse(r, i) for (i, r) in enumerate(res)],
-		"p$(criterion)" => [round(r.penalty; digits = 1) for r in res],
-		"weight" => round.(w ./ sum(w); digits = 2))
-end
-
 # ╔═╡ 04bf9f17-b201-4948-883a-54ae22a3c246
 # Mean and 89% interval of each column of `df`, as R's `plot(precis())` does
 function interval_plot(df; labels = names(df), title = "", xlabel = "", vline = nothing,
@@ -906,8 +876,6 @@ extrema(district_id), length(unique(district_id))
 # ╠═0c92c6bb-5d33-445a-a9ed-cf9f6da610ec
 # ╟─12566c48-cf2d-4e41-9634-10a8a261004e
 # ╟─1b2b6ee5-c237-4089-b39d-f1c210fbfcca
-# ╠═85cac9e9-0ec5-4587-9c27-16aa3595e77a
-# ╠═08598c09-1f45-4314-9f2e-f6ca448afb21
 # ╠═04bf9f17-b201-4948-883a-54ae22a3c246
 # ╠═cd115982-92e5-4d92-a4d2-31886e5450bf
 # ╟─31fd2cf8-67ee-4f2a-8586-22a680586f37

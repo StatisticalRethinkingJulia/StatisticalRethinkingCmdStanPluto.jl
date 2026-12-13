@@ -234,33 +234,6 @@ q8_2 = quap(m8_2s; data = data8_2, init = (a = [1.0, 1.0], b = 0.0, sigma = 0.2)
 # ╔═╡ 20e9f66f-da9c-4641-b636-e537cca8e179
 md" #### Julia code snippet 8.9"
 
-# ╔═╡ 890415f3-2d7d-4fad-848c-22cdb09c8a0c
-# Pointwise log likelihood (draws × observations) of a `quap` result
-loglik(q) = Matrix(select(posterior_df(q), r"^log_lik"))
-
-# ╔═╡ 47f7ba0e-81d7-4082-907b-12995927ad13
-# Compare models as R's `compare()` does. `criterion` is :WAIC or :PSIS.
-function compare_models(models::Pair...; criterion = :WAIC)
-	res = map(collect(models)) do (name, q)
-		ll = loglik(q)
-		lpd = lppd(ll)
-		elpd = criterion == :PSIS ? psisloo(ll)[2] : lpd .- var2.(eachcol(ll))
-		(; name, ic = -2 .* elpd, penalty = sum(lpd .- elpd))
-	end
-	sort!(res; by = r -> sum(r.ic))
-	se(x) = sqrt(length(x) * var2(x))
-	d = [sum(r.ic .- res[1].ic) for r in res]
-	w = exp.(-0.5 .* d)
-	DataFrame("model" => [r.name for r in res],
-		string(criterion) => [round(sum(r.ic); digits = 1) for r in res],
-		"SE" => [round(se(r.ic); digits = 1) for r in res],
-		"d$(criterion)" => round.(d; digits = 1),
-		"dSE" => [i == 1 ? missing : round(se(r.ic .- res[1].ic); digits = 1)
-			for (i, r) in enumerate(res)],
-		"p$(criterion)" => [round(r.penalty; digits = 1) for r in res],
-		"weight" => round.(w ./ sum(w); digits = 2))
-end
-
 # ╔═╡ 402abd81-554c-407d-8f0d-34d01b1f1ca2
 compare_models("m8.1" => q8_1, "m8.2" => q8_2)
 
@@ -732,8 +705,6 @@ end
 # ╠═6f3890c0-e2ad-4332-8723-1aa74b0e3011
 # ╠═a973a5bd-58c3-4d33-95b9-819e89e7475c
 # ╟─20e9f66f-da9c-4641-b636-e537cca8e179
-# ╠═890415f3-2d7d-4fad-848c-22cdb09c8a0c
-# ╠═47f7ba0e-81d7-4082-907b-12995927ad13
 # ╠═402abd81-554c-407d-8f0d-34d01b1f1ca2
 # ╟─b9521550-d9e6-4eb0-8d08-1bfe9842b545
 # ╟─6227a2ed-cb3d-4f21-8ccd-3b04a3141a72

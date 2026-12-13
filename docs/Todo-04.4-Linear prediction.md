@@ -9,4 +9,4 @@ Found while adding snippets 4.42 - 4.63 (December 2026).
 - [x] The plot of `stan4_3c` used `log_beta` as the slope; it now uses `exp(log_beta)`, and the title gives the actual prior, `log_beta ~ Normal(0, 1)`.
 - [x] `quap()` from a random start could end on the `sigma = 50` boundary of `uniform(0, 50)`, after which the Laplace step failed. Every `quap()` call in the notebook now passes `init`.
 - [x] The 4.43 cell defined a local `stan4_3b` that hid the global model of the same name; it is now `stan4_3log_b`.
-- [ ] StatisticalRethinkingCmdStanPlutoSupport: `link()` returns one vector per x value, `simulate()` one vector per draw. The notebook handles both; making them consistent is a change to the support package, not to this notebook.
+- [x] StatisticalRethinkingCmdStanPlutoSupport: `link()` returned one vector per x value, `simulate()` one vector per draw. `simulate()` now also returns one vector per x value, and the 4.59 - 4.62 cells use that.

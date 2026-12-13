@@ -37,36 +37,6 @@ md"
 # ╔═╡ b45fee16-1dea-41e0-86b8-f7fb85ae8fe2
 md" ##### Functions used in several sections."
 
-# ╔═╡ 0755ef5f-59a5-4dd3-8641-127d13490fd7
-# Pointwise log likelihood (draws × observations)
-loglik(fit) = Matrix(select(posterior_df(fit), r"^log_lik"))
-
-# ╔═╡ 4ccbb21b-9734-4cf8-8830-52ea360358ba
-# Compare models as R's `compare()` does. `criterion` is :WAIC or :PSIS.
-function compare_models(models::Pair...; criterion = :PSIS)
-	res = map(collect(models)) do (name, fit)
-		ll = loglik(fit)
-		lpd = lppd(ll)
-		elpd = criterion == :PSIS ? psisloo(ll)[2] : lpd .- var2.(eachcol(ll))
-		(; name, ic = -2 .* elpd, penalty = sum(lpd .- elpd))
-	end
-	sort!(res; by = r -> sum(r.ic))
-	se(x) = sqrt(length(x) * var2(x))
-	best = res[1].ic
-	d = [sum(r.ic) - sum(best) for r in res]
-	w = exp.(-0.5 .* d)
-	# The standard error of a difference needs the same observations in both models
-	dse(r, i) = i == 1 || length(r.ic) != length(best) ? missing :
-		round(se(r.ic .- best); digits = 1)
-	DataFrame("model" => [r.name for r in res],
-		string(criterion) => [round(sum(r.ic); digits = 1) for r in res],
-		"SE" => [round(se(r.ic); digits = 1) for r in res],
-		"d$(criterion)" => round.(d; digits = 1),
-		"dSE" => [dse(r, i) for (i, r) in enumerate(res)],
-		"p$(criterion)" => [round(r.penalty; digits = 1) for r in res],
-		"weight" => round.(w ./ sum(w); digits = 2))
-end
-
 # ╔═╡ f8c9a22d-a7b8-4de4-b304-1d235ea6ecf3
 # Mean and 89% interval of each column of `df`, as R's `plot(precis())` does
 function interval_plot(df; labels = names(df), title = "", xlabel = "", vline = nothing,
@@ -438,7 +408,7 @@ fit11_5 = stan(m11_5s, Sample(); data = data11_5, seed = 1);
 md" #### Julia code snippet 11.20"
 
 # ╔═╡ cce603fc-f1ac-45fc-849a-9c0597861363
-compare_models("m11.5" => fit11_5, "m11.4" => fit11_4)
+compare_models("m11.5" => fit11_5, "m11.4" => fit11_4; criterion = :PSIS)
 
 # ╔═╡ ea2e8cbc-8cdf-4dd3-bec3-4530c0895bd0
 md" R: PSIS is 530.3 for `m11.5` and 532.0 for `m11.4`."
@@ -527,7 +497,7 @@ fit_summary(fit11_6, [:a, :b])
 md" #### Julia code snippet 11.26"
 
 # ╔═╡ c22ff176-5df2-4b32-a96f-df7560987c2b
-compare_models("m11.6" => fit11_6, "m11.4" => fit11_4)
+compare_models("m11.6" => fit11_6, "m11.4" => fit11_4; criterion = :PSIS)
 
 # ╔═╡ 3508f6f3-7c02-4145-8d20-17129cd51f2d
 md"
@@ -874,7 +844,7 @@ md" R (mean, sd): `a` 3.32, 0.09; 3.61, 0.07; `b` 0.38, 0.05; 0.19, 0.16."
 md" #### Julia code snippet 11.46"
 
 # ╔═╡ cc302358-0af1-4b2e-af49-995a8f1cef02
-compare_models("m11.9" => fit11_9, "m11.10" => fit11_10)
+compare_models("m11.9" => fit11_9, "m11.10" => fit11_10; criterion = :PSIS)
 
 # ╔═╡ c87841fa-aead-49be-aa3f-ee107702b9f9
 md" R: PSIS is 85.8 for `m11.10` and 141.3 for `m11.9`. With only 10 societies, one of them very influential (Hawaii), these values vary from run to run."
@@ -1003,7 +973,7 @@ let
 end
 
 # ╔═╡ 856d3a8d-b448-46cf-9100-5575a42ee119
-compare_models("m11.9" => fit11_9, "m11.10" => fit11_10, "m11.11" => fit11_11)
+compare_models("m11.9" => fit11_9, "m11.10" => fit11_10, "m11.11" => fit11_11; criterion = :PSIS)
 
 # ╔═╡ 1055d922-3fb5-44e3-81e1-79c12d673395
 md" ### 11.2.3 - Example: Exposure and the offset."
@@ -1284,8 +1254,6 @@ md" R: 0.388."
 # ╠═9a14427d-fe18-4d04-8522-56ca39171c3d
 # ╟─f369cfec-ead9-4ee5-9128-4c11dbafd0d9
 # ╟─b45fee16-1dea-41e0-86b8-f7fb85ae8fe2
-# ╠═0755ef5f-59a5-4dd3-8641-127d13490fd7
-# ╠═4ccbb21b-9734-4cf8-8830-52ea360358ba
 # ╠═f8c9a22d-a7b8-4de4-b304-1d235ea6ecf3
 # ╟─62927e10-e7e7-4bd6-b52b-bec13ae3d0bf
 # ╟─f5b72b4d-d0b7-4f56-b6b6-06504e4e84a2

@@ -14,4 +14,4 @@ New notebook (December 2026) with snippets 7.19 - 7.35.
   | bA in m5.3, m5.3t | -0.61, -0.70 | -0.61, -0.70 |
 
 - [ ] The PSIS values of m5.1 - m5.3 are about 1 - 1.5 lower than R's (126.7, 129.2, 139.8 vs 127.6, 130.8, 141.2), with the same order and weights close to R's. A likely cause (not checked): CmdStan's Laplace approximation draws on the unconstrained scale (`log(sigma)`), R's `quap()` on the constrained scale, and PSIS is sensitive to the tails of the draws.
-- [ ] `compare()` is defined in the notebook. Later chapters use model comparison too; it could move to StatisticalRethinkingCmdStanPlutoSupport.
+- [x] `compare()` was defined in this notebook, and 08, 11 and 13 each defined a `compare_models()`. StatisticalRethinkingCmdStanPlutoSupport now has `compare_models()` and `loglik()`, and the four notebooks use those.

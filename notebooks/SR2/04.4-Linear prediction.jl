@@ -462,7 +462,7 @@ end
 md" #### Julia code snippet 4.59"
 
 # ╔═╡ 5becae00-4f66-4a82-bb27-7ecf909b2127
-md" `simulate()` draws heights for each draw of the posterior and each weight. It returns one vector per draw."
+md" `simulate()` draws heights for each draw of the posterior and each weight. It returns one vector per weight, as `link()` does."
 
 # ╔═╡ 2cc2d469-b991-4153-9513-702974d33fe6
 begin
@@ -474,7 +474,7 @@ end
 md" #### Julia code snippet 4.60"
 
 # ╔═╡ ac1a04db-0777-445b-93d4-8d14ac2e6372
-height_PI = PI.(eachcol(reduce(hcat, sim_height)'));
+height_PI = PI.(sim_height);
 
 # ╔═╡ f95cfd89-c4b3-4daf-bbc1-f04d442752e2
 md" #### Julia code snippet 4.61"
@@ -501,7 +501,7 @@ md" More draws give smoother interval boundaries."
 let
 	post = posterior_df(quap(m4_3s; data = data4_3, seed = 1, draws = 10_000, init = init4_3))
 	sim = simulate(post, (r, x) -> Normal(r.a + r.b * (x - xbar), r.sigma), weight_seq; seed = 1)
-	PI.(eachcol(reduce(hcat, sim)'))[[1, end]]
+	PI.(sim)[[1, end]]
 end
 
 # ╔═╡ 0bc6d757-3f3a-472a-bc9d-2b6e689f8e14

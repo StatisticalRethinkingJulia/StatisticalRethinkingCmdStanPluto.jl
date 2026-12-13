@@ -534,7 +534,7 @@ md" #### Julia code snippet 5.42"
 post5_7_As_df = posterior_df(fit5_7_As)
 
 # ╔═╡ 1a7d8513-84c8-4b17-ace7-8efd5a6422a5
-m_sim, d_sim = simulate(post5_7_As_df, [:aNC, :bMNC, :sigma_NC], a_seq, [:bM, :sigma]);
+m_sim, d_sim = simulate(post5_7_As_df, [:aNC, :bMNC, :sigma_NC], a_seq, [:a, :bM, :bN, :sigma]);
 
 # ╔═╡ c2e86fef-56e9-4831-823e-e26ffcaf7e2d
 let
@@ -545,8 +545,8 @@ let
 	lines!(a_seq, m)
 	band!(a_seq, l, u; color=(:grey, 0.3))
 
-	ax = Axis(f[1, 2]; xlabel="Manipulated N", ylabel="Counterfactual M",
-		title="Counterfactual effect of N on M")
+	ax = Axis(f[1, 2]; xlabel="Manipulated M", ylabel="Counterfactual N",
+		title="Counterfactual effect of M on N")
 	m, l, u = estimparam(m_sim)
 	lines!(a_seq, m)
 	band!(a_seq, l, u; color=(:grey, 0.3))
@@ -582,8 +582,8 @@ begin
 	lines!(a_seq, m)
 	band!(a_seq, l, u; color=(:grey, 0.3))
 
-	ax = Axis(f[1, 2]; xlabel="Manipulated N", ylabel="Counterfactual M",
-		title="Counterfactual effect of N on M")
+	ax = Axis(f[1, 2]; xlabel="Manipulated M", ylabel="Counterfactual N",
+		title="Counterfactual effect of M on N")
 	m, l, u = estimparam(m_sim)
 	lines!(a_seq, m)
 	band!(a_seq, l, u; color=(:grey, 0.3))

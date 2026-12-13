@@ -190,24 +190,11 @@ model_summary(post5_9s_df, [Symbol("a.1"), Symbol("a.2"), Symbol("a.3"), Symbol(
 # ╔═╡ 280545f5-6e21-4bd6-9bf5-d0fb4b6a1a6c
 md" ##### Julia code snippet 5.52: coefficient plot with the clade names."
 
-# ╔═╡ 30e77423-5560-4f1f-a1b0-dbd4254f6b48
-# Posterior means with 89% intervals, one row per parameter (as `plot(precis(...))` in R)
-function coef_plot(post::DataFrame, cols, labels; title = "", xlabel = "expected kcal (std)")
-	n = length(cols)
-	m = [mean(post[:, c]) for c in cols]
-	ci = [PI(post[:, c]) for c in cols]
-	f = Figure(; size = default_figure_resolution)
-	ax = Axis(f[1, 1]; xlabel, title, yticks = (1:n, labels), yreversed = true)
-	vlines!(ax, [0]; color = :grey, linestyle = :dash)
-	rangebars!(ax, 1:n, first.(ci), last.(ci); direction = :x)
-	scatter!(ax, m, 1:n)
-	f
-end
-
 # ╔═╡ 39ca9bf6-11ec-4fe0-ae6e-4207f695e43f
 let
 	labels = ["a[$i]: $(clades[i])" for i in 1:4]
-	coef_plot(posterior_df(fit5_9s), ["a.$i" for i in 1:4], labels; title = "m5.9")
+	s, f = plot_model_coef([fit5_9s], Symbol.("a.", 1:4); labels, title = "m5.9")
+	f
 end
 
 # ╔═╡ 64ba62e8-2f1f-473f-b0c2-999d328cc2f8
@@ -259,8 +246,9 @@ end
 let
 	houses = ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]
 	labels = [["a[$i]: $(clades[i])" for i in 1:4]; ["h[$i]: $(houses[i])" for i in 1:4]]
-	cols = [["a.$i" for i in 1:4]; ["h.$i" for i in 1:4]]
-	coef_plot(posterior_df(fit5_10s), cols, labels; title = "m5.10: clade (a) and house (h) coefficients")
+	s, f = plot_model_coef([fit5_10s], [Symbol.("a.", 1:4); Symbol.("h.", 1:4)]; labels,
+		title = "m5.10: clade (a) and house (h) coefficients")
+	f
 end
 
 # ╔═╡ Cell order:
@@ -290,7 +278,6 @@ end
 # ╠═4a28fb97-7a9b-4e08-9c05-73809bc30ef3
 # ╠═9dbbb2fb-0ad6-4f99-a2aa-a4395f8ebc6e
 # ╟─280545f5-6e21-4bd6-9bf5-d0fb4b6a1a6c
-# ╠═30e77423-5560-4f1f-a1b0-dbd4254f6b48
 # ╠═39ca9bf6-11ec-4fe0-ae6e-4207f695e43f
 # ╟─64ba62e8-2f1f-473f-b0c2-999d328cc2f8
 # ╟─c2afc764-88f6-4912-ba75-1c17fb5e84c8
