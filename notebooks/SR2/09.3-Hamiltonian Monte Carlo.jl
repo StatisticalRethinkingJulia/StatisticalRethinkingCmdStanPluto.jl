@@ -16,6 +16,9 @@ begin
     using StatisticalRethinkingCmdStanPlutoSupport
 end
 
+# ╔═╡ ff38b92a-0e12-4844-9572-d9592cd44e41
+md" #### Test data (end of Julia code snippet 9.6)"
+
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 9.3-Hamiltonian Monte Carlo"
 
@@ -46,6 +49,9 @@ begin
 
 end;
 
+# ╔═╡ 45a08381-34f5-4238-a8d6-b2f4a7b8f3ab
+md" #### Julia code snippet 9.5"
+
 # ╔═╡ a0c92dd4-448e-44aa-8bdd-0cc5f09e1307
 function u(q, x, y; a=0, b=1, k=0, d=1)
     # muy == q[1]; mux == q[2]
@@ -73,6 +79,9 @@ begin
     f
 end
 
+# ╔═╡ d18c6f9b-55a6-4ea6-aee9-d9fa56b2633a
+md" #### Julia code snippet 9.6"
+
 # ╔═╡ 351aaf3b-2194-45f7-9188-285710a89c70
 function ugrad( q, x, y; a=0 , b=1 , k=0 , d=1 )
     # muy = q[1]; mux = q[2]
@@ -81,6 +90,9 @@ function ugrad( q, x, y; a=0 , b=1 , k=0 , d=1 )
     [-g1 , -g2]                                # negative bc energy is neg-log-prob
 end
 
+
+# ╔═╡ 0f6cec0c-6796-4922-bfb0-6d27eed3e5e9
+md" #### Julia code snippets 9.8 - 9.10"
 
 # ╔═╡ adf59549-fef0-4cf5-8468-bb722c43be24
 function hmc(x, y, u, ugrad, eps, L, current_q)
@@ -149,6 +161,9 @@ function hmc(x, y, u, ugrad, eps, L, current_q)
   (q=new_q, ptraj=ptraj, qtraj=qtraj, accept=accept, dh=dH)
 end
 
+# ╔═╡ 68c7fbe6-4e4d-4187-9631-42702403913c
+md" #### Julia code snippet 9.7"
+
 # ╔═╡ 589b462c-0056-4016-8a4c-990e5c002317
 begin
     Random.seed!(23)
@@ -199,6 +214,9 @@ let
     current_figure()
 end
 
+# ╔═╡ 9bb6fc2c-eefb-4ec8-9acd-0f30a963f102
+md" #### Julia code snippet 9.7 with L = 28 (U-turns)"
+
 # ╔═╡ bfa04587-7bcb-4035-ac74-df34dbd5cf70
 let
     Random.seed!(1)
@@ -240,12 +258,17 @@ end
 # ╠═a20974be-c658-11ec-3a53-a185aa9085cb
 # ╠═5fecfda0-af41-430a-8693-b0a408680792
 # ╠═3626cf55-ee2b-4363-95ee-75f2444a1542
+# ╟─ff38b92a-0e12-4844-9572-d9592cd44e41
 # ╠═036457b2-4046-4379-bfbc-2e56b562bd54
+# ╟─45a08381-34f5-4238-a8d6-b2f4a7b8f3ab
 # ╠═a0c92dd4-448e-44aa-8bdd-0cc5f09e1307
 # ╠═03f90e8c-4812-4890-8af5-cd4b197b3816
 # ╠═95d8a5ff-df27-4aa7-8203-775799e75868
+# ╟─d18c6f9b-55a6-4ea6-aee9-d9fa56b2633a
 # ╠═351aaf3b-2194-45f7-9188-285710a89c70
+# ╟─0f6cec0c-6796-4922-bfb0-6d27eed3e5e9
 # ╠═adf59549-fef0-4cf5-8468-bb722c43be24
+# ╟─68c7fbe6-4e4d-4187-9631-42702403913c
 # ╠═589b462c-0056-4016-8a4c-990e5c002317
 # ╠═733d3b02-9bc2-45e5-ba6c-9da0903165ba
 # ╠═ab5f882e-a5f1-44ab-9668-5c449a719134
@@ -254,6 +277,7 @@ end
 # ╠═8a09cc79-a084-4155-a046-fa95b7738b7c
 # ╠═592c46a8-bb89-4137-b45b-2598689c496e
 # ╠═943542fa-6f3a-422b-a41b-8065da70c0e8
+# ╟─9bb6fc2c-eefb-4ec8-9acd-0f30a963f102
 # ╠═bfa04587-7bcb-4035-ac74-df34dbd5cf70
 # ╠═ad6a3805-6f58-4716-bd6a-0c1584d460a6
 # ╠═a4c25512-9aeb-425a-b833-4216a47ba044

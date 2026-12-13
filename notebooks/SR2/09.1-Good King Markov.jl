@@ -16,6 +16,9 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
+# ╔═╡ 51b849ca-1544-4e3d-886c-7dfb5c79f478
+md" #### Julia code snippet 9.1"
+
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
 html"""
 <style>
@@ -53,6 +56,9 @@ function metropolis(num_weeks = Int(1e2), current = 10)
     positions
 end
 
+# ╔═╡ 28a62a04-a8bb-4c42-a0fd-ff29c4a5c8ee
+md" #### Julia code snippets 9.2 - 9.3"
+
 # ╔═╡ ed5d093b-0d84-460d-87ac-de7bcf39316e
 let
     positions = metropolis(100000, 10)
@@ -81,5 +87,7 @@ end
 # ╠═a20974be-c658-11ec-3a53-a185aa9085cb
 # ╠═39360ef8-2e7d-4943-af7f-9d10248a96f9
 # ╠═3626cf55-ee2b-4363-95ee-75f2444a1542
+# ╟─51b849ca-1544-4e3d-886c-7dfb5c79f478
 # ╠═47a54aeb-769c-4cd9-b1ef-e4b0b92946b6
+# ╟─28a62a04-a8bb-4c42-a0fd-ff29c4a5c8ee
 # ╠═ed5d093b-0d84-460d-87ac-de7bcf39316e

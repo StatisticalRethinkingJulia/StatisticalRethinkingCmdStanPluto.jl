@@ -16,6 +16,9 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
+# ╔═╡ e61d7b8e-1471-414f-a491-ecc8c103a6ad
+md" #### Julia code snippets 9.22 - 9.23"
+
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 09.5-Care and feeding of Markov chains"
 
@@ -73,6 +76,9 @@ plot_chains(post9_2s_df, [:alpha])
 # ╔═╡ 90ae205a-a73b-4725-b4fd-b490c5cb01b9
 trankplot(post9_2s_df, "alpha"; n_eff=sdf[sdf.name .== "alpha", :ESS_bulk][1])
 
+# ╔═╡ 6c8ccee4-8283-42c5-9913-df031976a99e
+md" #### Julia code snippet 9.24"
+
 # ╔═╡ db7bede1-41d7-4e62-baf2-6449b3cbd45e
 stan9_3 = "
 data {
@@ -113,6 +119,9 @@ plot_chains(post9_3s_df, [:alpha, :sigma])
 
 # ╔═╡ 2e06ce86-9431-4d94-94f5-eedca0d7b4b5
 trankplot(post9_3s_df, "alpha"; n_eff=sdf9_3s[sdf9_3s.name .== "alpha", :ESS_bulk][1])
+
+# ╔═╡ d3172280-cfea-4b37-891a-13082f1cb912
+md" #### Julia code snippets 9.25 - 9.26"
 
 # ╔═╡ 9eab4cb7-a30a-440c-a86a-7938df599285
 stan9_4 = "
@@ -159,6 +168,9 @@ trankplot(post9_4s_df, "alpha"; n_eff=sdf9_4s[sdf9_4s.name .== "alpha", :ESS_bul
 
 # ╔═╡ 3206f276-877c-4f87-961b-3e7f22f351c9
 trankplot(post9_4s_df, "beta"; n_eff=sdf9_4s[sdf9_4s.name .== "beta", :ESS_bulk][1])
+
+# ╔═╡ b55ecf3f-5d68-4a89-b89d-6420bcee0fd0
+md" #### Julia code snippet 9.27"
 
 # ╔═╡ 46ab44f5-26ae-4b2c-865e-0f0860e52a17
 stan9_5 = "
@@ -209,18 +221,21 @@ trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.name .== "alpha", :ESS_bul
 # ╠═a20974be-c658-11ec-3a53-a185aa9085cb
 # ╠═a280f7d2-6cda-4a71-92e5-8d2c8d0d31ef
 # ╠═3626cf55-ee2b-4363-95ee-75f2444a1542
+# ╟─e61d7b8e-1471-414f-a491-ecc8c103a6ad
 # ╠═d84f1487-7eec-4a09-94d5-811449380cf5
 # ╠═eece4795-f36f-4f16-8132-e1fc672ebb8e
 # ╠═f67cbc42-1132-4626-93b0-82fe381a579e
 # ╠═0e490fd5-d7f0-4c29-8d60-226c777b7609
 # ╠═1853b58c-5fc6-4b9c-9500-efb8ea5cff0f
 # ╠═90ae205a-a73b-4725-b4fd-b490c5cb01b9
+# ╟─6c8ccee4-8283-42c5-9913-df031976a99e
 # ╠═db7bede1-41d7-4e62-baf2-6449b3cbd45e
 # ╠═ba6d8640-b472-4ab3-8700-c80fdd59d82b
 # ╠═3a51c780-9cdd-4f81-96fa-85fa81bb37f5
 # ╠═c78b03ac-81ba-4a10-9f82-e4f6341a8d7a
 # ╠═739831b7-27d4-4450-a3ed-8db96870e105
 # ╠═2e06ce86-9431-4d94-94f5-eedca0d7b4b5
+# ╟─d3172280-cfea-4b37-891a-13082f1cb912
 # ╠═9eab4cb7-a30a-440c-a86a-7938df599285
 # ╠═d75515b0-de24-4874-8edf-df2a86f24536
 # ╠═dfd5f45c-a913-4f43-b8f9-1f03643a97ca
@@ -228,6 +243,7 @@ trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.name .== "alpha", :ESS_bul
 # ╠═cc947268-ef10-46f6-8bdf-6d2b42a70e10
 # ╠═2dda23d9-d1b5-428e-b2e6-30692624d537
 # ╠═3206f276-877c-4f87-961b-3e7f22f351c9
+# ╟─b55ecf3f-5d68-4a89-b89d-6420bcee0fd0
 # ╠═46ab44f5-26ae-4b2c-865e-0f0860e52a17
 # ╠═b9abe548-82fd-4e6e-aede-a91d19ce04d3
 # ╠═14b8e07c-a427-4ed5-93a2-22ea6b9a6d47

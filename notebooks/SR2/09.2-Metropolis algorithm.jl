@@ -16,6 +16,9 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
+# ╔═╡ 46723f3a-ffb3-4619-99c3-6aeea39f0859
+md" #### Julia code snippet 9.4"
+
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 9.2-Metropolis algorithm"
 
@@ -68,4 +71,5 @@ end
 # ╠═da347ede-475d-47f0-bd9a-47f7a74edb6f
 # ╠═a20974be-c658-11ec-3a53-a185aa9085cb
 # ╠═3626cf55-ee2b-4363-95ee-75f2444a1542
+# ╟─46723f3a-ffb3-4619-99c3-6aeea39f0859
 # ╠═df8d2c37-f2a8-4fea-9a83-c7d37339f870
