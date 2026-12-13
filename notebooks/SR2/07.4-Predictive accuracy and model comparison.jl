@@ -64,8 +64,9 @@ model {
 # ╔═╡ 330f0f3b-cb14-49f9-a84f-0169caeba19d
 begin
 	m7_19s = StanModel("m7.19s", stan7_19)
-	fit7_19s = stan(m7_19s, Sample(num_samples = 250); data = (N = nrow(cars), speed = cars.speed, dist = cars.dist), seed = 94)
-	post7_19s = posterior_df(fit7_19s)
+	q7_19s = quap(m7_19s; data = (N = nrow(cars), speed = cars.speed, dist = cars.dist), seed = 94, draws = 1000,
+		init = (a = 0.0, b = 1.0, sigma = 10.0))
+	post7_19s = posterior_df(q7_19s)
 	model_summary(post7_19s, [:a, :b, :sigma])
 end
 
@@ -125,16 +126,46 @@ md" ## 7.5 - Model comparison."
 md" #### The fungus data and models of chapter 6 (Julia code snippets 6.13, 6.15 - 6.17)"
 
 # ╔═╡ a110257b-fc37-4dfc-ba16-7c6e08b40c14
-md" Julia's random numbers differ from R's, so the simulated plants, and the results below, differ from the book's."
+md" Julia's random numbers differ from R's, so the simulated plants are copied from R (`set.seed(71)`, snippet 6.13). With the same data and `quap()` the results below match the book's."
 
 # ╔═╡ 1e6ed57d-a264-46a5-a8cf-6b68def2c8c1
 begin
-	Random.seed!(71)
+	# R: set.seed(71); h0 <- rnorm(N, 10, 2); fungus <- rbinom(N, 1, 0.5 - treatment*0.4); h1 <- h0 + rnorm(N, 5 - 3*fungus)
 	N_plants = 100
-	h0 = rand(Normal(10, 2), N_plants)
+	h0 = [
+		9.136316, 9.105626, 9.042855, 10.834291, 9.164199, 7.625672, 7.855429, 12.006568, 7.783043, 12.526861,
+		10.585901, 11.096550, 8.266690, 9.579474, 8.945670, 6.757244, 11.657870, 11.562659, 9.782177, 9.848021,
+		9.370316, 6.427792, 9.519831, 10.236252, 6.486194, 6.035933, 10.525574, 13.348238, 9.879829, 10.812460,
+		10.801174, 7.007481, 9.123739, 10.139669, 9.978441, 9.441272, 12.970572, 12.886556, 12.380928, 10.414104,
+		8.934501, 11.738026, 5.592808, 8.018580, 9.564466, 7.545683, 10.249442, 9.475606, 7.982438, 9.932372,
+		7.514281, 14.179036, 12.472595, 9.540242, 9.095851, 12.758704, 11.851902, 12.671088, 10.448354, 7.584858,
+		14.182318, 10.335658, 12.486711, 16.251765, 13.909934, 9.530831, 8.773060, 9.706493, 9.609992, 12.288041,
+		10.783307, 11.935213, 8.932954, 8.235359, 11.186016, 7.211482, 9.171769, 12.164331, 8.688027, 10.028956,
+		8.601324, 12.362746, 10.071638, 12.026649, 9.338934, 12.588285, 10.562037, 11.036701, 9.555400, 13.165464,
+		9.227042, 6.675259, 5.818838, 9.724274, 11.944584, 6.781211, 9.015878, 5.811263, 8.209360, 9.948589]
 	treatment = repeat([0, 1]; inner = N_plants ÷ 2)
-	fungus = [rand(Bernoulli(0.5 - 0.4t)) for t in treatment]
-	h1 = h0 .+ rand.(Normal.(5 .- 3 .* fungus))
+	fungus = [
+		0, 0, 0, 0, 1, 0, 1, 0, 1, 0,
+		1, 0, 1, 0, 0, 0, 1, 0, 1, 1,
+		0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+		1, 1, 0, 0, 1, 0, 0, 1, 1, 0,
+		0, 1, 1, 1, 1, 1, 0, 0, 0, 0,
+		0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+	h1 = [
+		14.345788, 15.623924, 14.386665, 15.837422, 11.469124, 11.107757, 10.719927, 17.860526, 9.647720, 16.472809,
+		12.500246, 15.689399, 10.779174, 15.978794, 13.689700, 12.274612, 14.612659, 15.746473, 11.419430, 11.260161,
+		13.764445, 11.071513, 14.866884, 14.804618, 10.923358, 10.551913, 11.066042, 18.521596, 15.492026, 16.408409,
+		12.446595, 9.157068, 13.158071, 14.098734, 10.751478, 16.434371, 17.410952, 16.737634, 14.347588, 15.632942,
+		13.390932, 13.600482, 6.057598, 10.700429, 12.211672, 7.936819, 14.425274, 13.921112, 12.447915, 15.617196,
+		13.128628, 17.958292, 14.950532, 16.240725, 14.788849, 16.181501, 17.455585, 15.896264, 17.626031, 11.690800,
+		17.702500, 17.300716, 18.056423, 21.979133, 18.448249, 15.777977, 13.765626, 15.268086, 12.248596, 17.805365,
+		15.469561, 16.178844, 15.213742, 12.823000, 16.444509, 12.212834, 14.381935, 17.000799, 13.992590, 13.187817,
+		13.842718, 17.769125, 14.237424, 18.300570, 14.808016, 17.273129, 15.476398, 17.298185, 15.878521, 17.903015,
+		16.381273, 13.632934, 9.213313, 16.921325, 16.351148, 12.058563, 13.764293, 11.799564, 12.804295, 13.653099]
 	plants = DataFrame(; h0, h1, treatment, fungus)
 	describe(plants)
 end
@@ -226,10 +257,11 @@ generated quantities {
 # ╔═╡ 84bad6d3-f2a3-4b73-b1e6-d9a49ae0919a
 begin
 	data_plants = (N = N_plants, h0 = h0, h1 = h1, treatment = treatment, fungus = fungus)
-	fit6_6s = stan(StanModel("m6.6s", stan6_6), Sample(); data = data_plants, seed = 1)
-	fit6_7s = stan(StanModel("m6.7s", stan6_7), Sample(); data = data_plants, seed = 1)
-	fit6_8s = stan(StanModel("m6.8s", stan6_8), Sample(); data = data_plants, seed = 1)
-	ll6_6, ll6_7, ll6_8 = stan_variable.((fit6_6s, fit6_7s, fit6_8s), :log_lik)
+	q6_6s = quap(StanModel("m6.6s", stan6_6); data = data_plants, seed = 1)
+	q6_7s = quap(StanModel("m6.7s", stan6_7); data = data_plants, seed = 1)
+	q6_8s = quap(StanModel("m6.8s", stan6_8); data = data_plants, seed = 1)
+	# Log likelihood of each observation for each quap draw (draws × observations)
+	ll6_6, ll6_7, ll6_8 = [stan_variable(q.laplace, :log_lik) for q in (q6_6s, q6_7s, q6_8s)]
 	size(ll6_7)
 end
 
@@ -379,11 +411,11 @@ generated quantities {
 begin
 	m5_xs = StanModel("m5.xs", stan5_x)
 	waffle_data(X) = (N = length(D), K = size(X, 2), X = X, D = D)
-	fit5_1s = stan(m5_xs, Sample(); data = waffle_data(reshape(A, :, 1)), seed = 1)
-	fit5_2s = stan(m5_xs, Sample(); data = waffle_data(reshape(M, :, 1)), seed = 1)
-	fit5_3s = stan(m5_xs, Sample(); data = waffle_data([M A]), seed = 1)
-	ll5_1, ll5_2, ll5_3 = stan_variable.((fit5_1s, fit5_2s, fit5_3s), :log_lik)
-	fit_summary(fit5_3s, [:a, :b, :sigma])
+	q5_1s = quap(m5_xs; data = waffle_data(reshape(A, :, 1)), seed = 1)
+	q5_2s = quap(m5_xs; data = waffle_data(reshape(M, :, 1)), seed = 1)
+	q5_3s = quap(m5_xs; data = waffle_data([M A]), seed = 1)
+	ll5_1, ll5_2, ll5_3 = [stan_variable(q.laplace, :log_lik) for q in (q5_1s, q5_2s, q5_3s)]
+	model_summary(posterior_df(q5_3s), [:a, Symbol("b.1"), Symbol("b.2"), :sigma])
 end
 
 # ╔═╡ 667a96d5-073e-4788-8391-75c0a5cf3452
@@ -449,8 +481,8 @@ generated quantities {
 
 # ╔═╡ 0a7791b2-c5e4-4d98-81dc-dd413482d5ae
 begin
-	fit5_3ts = stan(StanModel("m5.3ts", stan5_3t), Sample(); data = waffle_data([M A]), seed = 1)
-	ll5_3t = stan_variable(fit5_3ts, :log_lik)
+	q5_3ts = quap(StanModel("m5.3ts", stan5_3t); data = waffle_data([M A]), seed = 1)
+	ll5_3t = stan_variable(q5_3ts.laplace, :log_lik)
 	pk_qualify(psisloo(ll5_3t)[3])
 end
 
@@ -459,8 +491,8 @@ md" With the Student-t model the coefficient of `A` (`b[2]`) moves further from 
 
 # ╔═╡ 3ed35546-06f1-401e-a771-04f2883ea34c
 let
-	b5_3 = posterior_df(fit5_3s)[:, "b.2"]
-	b5_3t = posterior_df(fit5_3ts)[:, "b.2"]
+	b5_3 = posterior_df(q5_3s)[:, "b.2"]
+	b5_3t = posterior_df(q5_3ts)[:, "b.2"]
 	DataFrame(model = ["m5.3", "m5.3t"], mean_bA = mean.([b5_3, b5_3t]), sd_bA = std.([b5_3, b5_3t]))
 end
 
