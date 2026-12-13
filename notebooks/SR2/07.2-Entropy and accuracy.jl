@@ -340,28 +340,43 @@ end;
 # ╔═╡ ea8ff089-0b55-46fd-8a9d-255c2bdd051a
 begin
 	Ns = [20, 100] 				# Number of observations
-	rho = [0.15, -0.4]			# Covariance between x1 and x2
-	L = 50 					    # Number of simulations
-	K = 5 						# Number of slopes
+	rho = [0.15, -0.4]			# Correlations of y with x1 and x2
+	kseq = 1:5 					# Number of parameters (the intercept and k - 1 slopes), as R's `k`
+	L = 1000 					# Number of simulations (the book uses 10,000)
+	K = 5 						# Number of slopes in the WAIC and PSIS comparison below
 end;
 
 # ╔═╡ 3dfcade5-fdc5-4ff7-af58-6b79a23baebf
 md"
 !!! note
-	This might take some time ...
+	1,000 simulations for each N and k take about 2 minutes. The book uses 10,000.
 "
 
 # ╔═╡ 4cc52388-0adf-433b-ae11-0ccf4d6e7115
 md" #### Julia code snippets 7.16 - 7.18"
 
 # ╔═╡ b698508e-84b1-4f43-b68e-e09141117cb4
-# Pointwise log likelihood (draws × observations) for the first k slopes.
-# `x` has one row per observation and at least k columns.
-function logprob2(ndf::DataFrame, x::Matrix, obs::Vector, k)
-    b = Matrix(hcat(ndf.b...)')[:, 1:k]
-    mu = ndf.a .+ b * x[:, 1:k]'
-    logpdf.(Normal.(mu, ndf.sigma), obs')
-end
+# The model of R's `sim_train_test`: sigma is fixed at 1, `a` has a flat prior and the
+# k - 1 slopes `normal(0, 100)`. It is fitted with `quap`, as in R.
+begin
+	stan7_16 = "
+data {
+	int<lower=0> K;          // number of slopes, k - 1
+	int<lower=1> N;
+	matrix[N, K] x;
+	vector[N] y;
+}
+parameters {
+	real a;
+	vector[K] b;
+}
+model {
+	b ~ normal(0, 100);
+	y ~ normal(a + x * b, 1);
+}
+";
+	m7_16 = StanModel("m7.16", stan7_16)
+end;
 
 # ╔═╡ ef9f93c1-6636-4882-bfa9-e3293049adb1
 # Same simulation as `sim_train_test` in StatisticalRethinkingCmdStanPlutoSupport, but it also
@@ -380,62 +395,47 @@ function sim_train_test_split(; N=20, K=5, rho=[0.15, -0.4])
     (train[:, 1], train[:, 2:K+1], test[:, 1], test[:, 2:K+1])
 end
 
+# ╔═╡ 23c6e935-b459-4a4e-9c90-280c8cb95caf
+# As R's `sim_train_test(N = N, k = k)`: the deviance of the quap fit in the training and the test sample.
+function sim_train_test_dev(; N = 20, k = 3, rho = [0.15, -0.4])
+	y, x_train, y_test, x_test = sim_train_test_split(; N, K = max(k - 1, 2), rho)
+	q = quap(m7_16; data = (K = k - 1, N, x = x_train[:, 1:k-1], y), draws = 1000)
+	post = posterior_df(q)
+	b = k > 1 ? Matrix(post[:, ["b.$i" for i in 1:k-1]]) : zeros(nrow(post), 0)
+	dev(x, y) = -2sum(lppd(logpdf.(Normal.(post.a .+ b * x[:, 1:k-1]', 1), y')))
+	(dev(x_train, y), dev(x_test, y_test))
+end
+
 # ╔═╡ d794c3d4-2410-4b4b-a63f-ce23fd18a676
-let
-	global res7_9 = Vector{NamedTuple}(undef, length(Ns))
-	last_fit = nothing
-	for (ind, N) in enumerate(Ns)
-		dev_is = fill(NaN, L, K)
-		dev_os = fill(NaN, L, K)
-		for i in 1:L
-			# One simulated dataset per run, scored by models with 1 to K slopes
-			y, x_train, y_test, x_test = sim_train_test_split(; N, K, rho)
-			for j in 1:K
-				data = (N = N, K = j, y = y, x = x_train[:, 1:j])
-				last_fit = stan(m7_9s, Sample(); data)
-				begin
-					ndf = DataFrame(last_fit; nested = true)
-					dev_is[i, j] = -2sum(lppd(logprob2(ndf, x_train, y, j)))
-					dev_os[i, j] = -2sum(lppd(logprob2(ndf, x_test, y_test, j)))
-				end
-			end
-		end
-		res7_9[ind] = (
-			mean_dev_is = mean(dev_is, dims=1),
-			std_dev_is = std(dev_is, dims=1),
-			mean_dev_os = mean(dev_os, dims=1),
-			std_dev_os = std(dev_os, dims=1)
-		)
-	end
-	global ndf7_9s = DataFrame(last_fit; nested = true)
+# R: dev <- sapply(kseq, function(k) { r <- mcreplicate(1e4, sim_train_test(N = N, k = k), mc.cores = 4);
+#        c(mean(r[1, ]), mean(r[2, ]), sd(r[1, ]), sd(r[2, ])) })
+dev7_16 = map(Ns) do N
+	reduce(hcat, map(kseq) do k
+		r = [sim_train_test_dev(; N, k, rho) for _ in 1:L]
+		[mean(first.(r)), mean(last.(r)), std(first.(r)), std(last.(r))]
+	end)
 end;
 
-# ╔═╡ bafa8585-2c95-4730-ad78-f338113dd624
-ndf7_9s.a
-
-# ╔═╡ 2a46db3b-52f7-4c2d-bb53-f1e824b17184
-size(Matrix(hcat(ndf7_9s.b...)))
-
 # ╔═╡ 4795f556-4a04-4d89-b3cb-7cc7ffacd7ef
+# Figure 7.6: in sample (blue) and out of sample (open), with +- 1 standard deviation
 let
 	f = Figure(; size=default_figure_resolution)
-	xs = collect(1:K)
-	for i in 1:2
-		ax = Axis(f[1, i]; title="N = $(Ns[i]), L = $(L)",
-			xlabel="No of b parameters", ylabel="Deviance")
-		m, s = res7_9[i].mean_dev_is[1, :], res7_9[i].std_dev_is[1, :]
-		scatter!(ax, xs .- 0.05, m; color=:darkblue, label="In sample")
-		rangebars!(ax, xs .- 0.05, m .- s, m .+ s; color=:darkblue)
-		m, s = res7_9[i].mean_dev_os[1, :], res7_9[i].std_dev_os[1, :]
-		scatter!(ax, xs .+ 0.05, m; color=:red, label="Out of sample")
-		rangebars!(ax, xs .+ 0.05, m .- s, m .+ s; color=:red)
-		axislegend(ax; position=:lt)
+	for (i, N) in enumerate(Ns)
+		dev = dev7_16[i]
+		ax = Axis(f[1, i]; title="N = $N", xlabel="number of parameters", ylabel="deviance")
+		scatter!(ax, kseq, dev[1, :]; color=:darkblue, label="in sample")
+		rangebars!(ax, kseq, dev[1, :] .- dev[3, :], dev[1, :] .+ dev[3, :]; color=:darkblue)
+		scatter!(ax, kseq .+ 0.1, dev[2, :]; color=:white, strokecolor=:black, strokewidth=1,
+			label="out of sample")
+		rangebars!(ax, kseq .+ 0.1, dev[2, :] .- dev[4, :], dev[2, :] .+ dev[4, :]; color=:black)
+		axislegend(ax; position=:rt)
 	end
 	f
 end
 
 # ╔═╡ 97e955e4-b1d2-4f0d-a626-415d7f789088
-res7_9
+# Rows: mean in sample, mean out of sample, sd in sample, sd out of sample (as R's `dev`)
+dev7_16
 
 # ╔═╡ 2a252f12-0c11-4ec7-b810-05ba95729221
 md"
@@ -537,8 +537,7 @@ end
 # ╠═d794c3d4-2410-4b4b-a63f-ce23fd18a676
 # ╠═b698508e-84b1-4f43-b68e-e09141117cb4
 # ╠═ef9f93c1-6636-4882-bfa9-e3293049adb1
-# ╠═bafa8585-2c95-4730-ad78-f338113dd624
-# ╠═2a46db3b-52f7-4c2d-bb53-f1e824b17184
+# ╠═23c6e935-b459-4a4e-9c90-280c8cb95caf
 # ╠═4795f556-4a04-4d89-b3cb-7cc7ffacd7ef
 # ╠═97e955e4-b1d2-4f0d-a626-415d7f789088
 # ╠═2a252f12-0c11-4ec7-b810-05ba95729221

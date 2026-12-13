@@ -53,7 +53,7 @@ md" #### Julia code snippet 7.01"
 
 # ╔═╡ ae857001-30c9-4079-bd79-9afb818dd842
 begin
-	sppnames = [:afarensis, :africanus, :hapilis,
+	sppnames = [:afarensis, :africanus, :habilis,
 		:boisei, :rudolfensis, :ergaster, :sapiens]
 	brainvol = [438, 452, 612, 521, 752, 871, 1350]
 	masskg = [37, 35.5, 34.5, 41.5, 55.5, 61, 53.5]

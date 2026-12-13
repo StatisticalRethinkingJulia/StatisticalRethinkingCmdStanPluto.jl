@@ -53,7 +53,7 @@ md" #### Julia code snippet 7.01"
 
 # ╔═╡ ae857001-30c9-4079-bd79-9afb818dd842
 begin
-	sppnames = [:afarensis, :africanus, :hapilis,
+	sppnames = [:afarensis, :africanus, :habilis,
 		:boisei, :rudolfensis, :ergaster, :sapiens]
 	brainvol = [438, 452, 612, 521, 752, 871, 1350]
 	masskg = [37, 35.5, 34.5, 41.5, 55.5, 61, 53.5]
@@ -214,7 +214,8 @@ model {
   a ~ normal(0.5, 1);         	//Priors
   b ~ normal(0, 10);
   log_sigma ~ normal(0, 1);
-  brain ~ normal(mu , exp(log_sigma));   // Likelihood
+  // m7.6 (k = 6) fixes sigma at 0.001, as the book
+  brain ~ normal(mu , K == 6 ? 0.001 : exp(log_sigma));   // Likelihood
 }
 ";
 
@@ -224,48 +225,37 @@ md" #### Julia code snippet for figure 7.3"
 # ╔═╡ c5387611-2eb0-4bc9-96a0-06a056f28482
 md"
 !!! note
-Note that this figure doesn't reach R2 = 1 and bounds shrinking as much as figure 7.3 in the book. Run below cell a few times to see the R2 values vary."
+	As in the book, the models are fitted with `quap`, m7.6 (k = 6) has sigma fixed at 0.001, and the band is the 89% interval of mu. R² is computed from the posterior mean of mu.
+"
 
 # ╔═╡ 6b3921fb-83de-4751-850c-33b6d8e9c9fe
+# Figure 7.3 (R: 7.10 for each of m7.1 - m7.6)
 let
 	f = Figure(; size=default_figure_resolution)
 	r2array = Float64[]
+	sm = StanModel("m7_2", stan7_2)
+	mass_step_range = range(minimum(df.mass_s), maximum(df.mass_s); length=100)
 	for k in 1:6
 		lr = k > 3 ? 2 : 1
 		mc = k > 3 ? k - 3 : k
 		N = size(df, 1)
-		mass = zeros(N, k)
-		for j in 1:N
-			mass[j, :] = [df.mass_s[j]^i for i in 1:k]
-		end
-		mass_step_range = LinRange(minimum(df.mass_s), maximum(df.mass_s), 100)
-		l = length(mass_step_range)
-		mass_steps = zeros(l, k)
-		for j in 1:l
-			mass_steps[j, :] = [mass_step_range[j]^i for i in 1:k]
-		end
-		data = (N = N, K=k, L=l, brain = df.brain_s, mass = mass, mass_steps=mass_steps)
-		sm = StanModel("m7_2", stan7_2)
-		res = stan(sm, Sample(); data)
-		global ndf = DataFrame(res; nested = true)
-		#dft = DataFrame(m=df.mass_s, b = mean(ndf.mu), u=mean(ndf.mu) .+ std(ndf.mu), 
-		#	l=mean(ndf.mu) .- std(ndf.mu))
-		#sort!(dft, :m)
-		dft = DataFrame(m=mass_step_range, b = mean(ndf.brain_pred), 
-			u=mean(ndf.brain_pred) .+ std(ndf.brain_pred), 
-			l=mean(ndf.brain_pred) .- std(ndf.brain_pred))
-		
-		mus = mean(ndf.mu)
-		r = mus - df.brain_s
+		mass = [x^i for x in df.mass_s, i in 1:k]
+		mass_steps = [x^i for x in mass_step_range, i in 1:k]
+		data = (N = N, K=k, L=length(mass_step_range), brain = df.brain_s, mass = mass, mass_steps=mass_steps)
+		q = quap(sm; data, init = (a = 0.5, b = zeros(k), log_sigma = 0.0), seed = 1)
+		global ndf = DataFrame(q.laplace; nested = true)
+		pred = reduce(hcat, ndf.brain_pred)          # 100 x draws
+		pi89 = [quantile(r, [0.055, 0.945]) for r in eachrow(pred)]
+
+		r = mean(ndf.mu) - df.brain_s
 		append!(r2array, 1 - var(r; corrected=false) / var(df.brain_s; corrected=false))
-		
-		ax = Axis(f[lr, mc]; xlabel="Body mass [kg]", ylabel="Brain volume [cc]", 
-			title="R2 = $(round(r2array[end]; digits=2)), k=$k")
-		#ylims!(-0.1, 1.4)
-		Makie.scatter!(df.mass_s, df.brain_s)
-		Makie.lines!(dft.m, dft.b)
-		Makie.band!(dft.m, dft.l, dft.u; color=(:grey, 0.3))
-		
+
+		ax = Axis(f[lr, mc]; xlabel="body mass (std)", ylabel="brain volume (std)",
+			title="m7.$k: R² = $(round(r2array[end]; digits=2))")
+		band!(mass_step_range, first.(pi89), last.(pi89); color=(:grey, 0.3))
+		lines!(mass_step_range, mean(ndf.brain_pred); color=:black)
+		scatter!(df.mass_s, df.brain_s; color=:white, strokecolor=:blue, strokewidth=1)
+		k == 6 && ylims!(ax, -0.4, 1.5)    # as the book; m7.6 dips far below 0
 	end
 	f
 end
