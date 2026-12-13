@@ -141,88 +141,10 @@ describe(post7_1s_df)
 # ╔═╡ cb7ddc89-c71b-41d7-9940-b48114793b38
 exp(mean(post7_1s_df.log_sigma))
 
-# ╔═╡ 41eb1a4e-1bbd-4e92-9c8f-2c8c5c7c4e8a
-stan7_1a = "
-data {
- int < lower = 1 > N; 			// Sample size
- vector[N] brain; 				// Outcome
- vector[N] mass; 				// Predictor
-}
-
-parameters {
- real a; // Intercept
- real bA; // Slope (regression coefficients)
- real log_sigma; 
-}
-
-model {
-  vector[N] mu;               	// mu is a vector
-  a ~ normal(0.5, 1);         	//Priors
-  bA ~ normal(0, 10);
-  log_sigma ~ normal(0, 1);
-  mu = a + bA * mass;
-  brain ~ normal(mu , exp(log_sigma));   // Likelihood
-}
-";
-
-# ╔═╡ 526277b4-d89f-4f29-bc3e-427802a3fbc6
-begin
-	m7_1as = StanModel("m7.1as", stan7_1a)
-	fit7_1as = stan(m7_1as, Sample(); data)
-	fit_summary(fit7_1as, [:a, :bA, :log_sigma])
-end
-
-# ╔═╡ 5fbaa60b-0164-402f-bea7-69f3e0450dc5
-begin
-	post7_1as_df = posterior_df(fit7_1as)
-	ms7_1as_df = model_summary(post7_1as_df, [:a, :bA, :log_sigma])
-end
-
-# ╔═╡ bf77a18b-24ff-4cca-8863-c5ae3300256f
-exp(mean(post7_1as_df.log_sigma))
-
-# ╔═╡ 71fffab5-23ac-43d2-a185-d41ccde39a7a
-stan7_1b = "
-data{
-	int < lower = 1 > N; 			// Sample size
-    vector[N] brain;
-    vector[N] mass;
-}
-parameters{
-    real a;
-    real bA;
-    real log_sigma;
-}
-model{
-    vector[N] mu;
-    a ~ normal( 0.5 , 1 );
-    bA ~ normal( 0 , 10 );
-    log_sigma ~ normal( 0 , 1 );
-    for ( i in 1:N ) {
-        mu[i] = a + bA * mass[i];
-    }
-    brain ~ normal( mu , exp(log_sigma) );
-}
-";
-
-# ╔═╡ 5ffd89a9-577d-4da7-b074-71f3125e7441
-let
-	data = (N = size(df, 1), brain = df.brain_s, mass = df.mass_s)
-	global m7_1bs = StanModel("m7.1bs", stan7_1b)
-	global fit7_1bs = stan(m7_1bs, Sample(); data)
-	fit_summary(fit7_1bs, [:a, :bA, :log_sigma])
-end
-
-# ╔═╡ d6471315-72f3-400a-ac3b-ab5149e0f685
-begin
-	post7_1bs_df = posterior_df(fit7_1bs)
-	ms7_1bs = model_summary(post7_1bs_df, [:a, :bA, :log_sigma])
-end
-
 # ╔═╡ 6bb25243-e9ec-4678-9174-0a876c8bfc9f
 let
 	x_s = -1.3:0.1:1.7
-	y_s = summary_value(ms7_1bs, :a, :mean) .+ summary_value(ms7_1bs, :bA, :mean) .* x_s
+	y_s = summary_value(ms7_1s, :a, :mean) .+ summary_value(ms7_1s, :bA, :mean) .* x_s
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1])
 	scatter!(df.mass_s, df.brain_s)
@@ -260,7 +182,7 @@ md" #### Julia code snippet 7.6"
 
 # ╔═╡ 788c5fc3-9073-467b-9173-067dd105de92
 let
-	preds = [summary_value(ms7_1bs, :a, :mean) .+ summary_value(ms7_1bs, :bA, :mean) .* x for x in df.mass_s]
+	preds = [summary_value(ms7_1s, :a, :mean) .+ summary_value(ms7_1s, :bA, :mean) .* x for x in df.mass_s]
 	r2_is_bad(preds, df)
 end
 
@@ -375,13 +297,6 @@ mean(ndf.b)
 # ╠═e07bf075-394c-4e96-a509-e2bf0ec9e29e
 # ╠═9a196854-d7e3-4a99-8a7a-31b4cb24b011
 # ╠═cb7ddc89-c71b-41d7-9940-b48114793b38
-# ╠═41eb1a4e-1bbd-4e92-9c8f-2c8c5c7c4e8a
-# ╠═526277b4-d89f-4f29-bc3e-427802a3fbc6
-# ╠═5fbaa60b-0164-402f-bea7-69f3e0450dc5
-# ╠═bf77a18b-24ff-4cca-8863-c5ae3300256f
-# ╠═71fffab5-23ac-43d2-a185-d41ccde39a7a
-# ╠═5ffd89a9-577d-4da7-b074-71f3125e7441
-# ╠═d6471315-72f3-400a-ac3b-ab5149e0f685
 # ╠═6bb25243-e9ec-4678-9174-0a876c8bfc9f
 # ╟─38700e2c-6382-48b9-99bf-14d3ec91b867
 # ╠═2bc6cb6f-39bc-42bc-b144-36ee2b6e2072
