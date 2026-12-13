@@ -163,11 +163,11 @@ md" Half of the children choose at random and half follow the majority. Many mor
 
 # ╔═╡ 5667fd7e-575d-4850-82b8-214b0405e707
 let
-	Random.seed!(7)
 	N = 30                        # number of children
 
-	# Half are random: sample from 1, 2, 3
-	y1 = rand(1:3, N ÷ 2)
+	# Half are random: sample from 1, 2, 3. These are R's (set.seed(7)), so the
+	# result is the book's. In Julia: y1 = rand(1:3, N ÷ 2)
+	y1 = [2, 3, 3, 3, 2, 3, 2, 2, 3, 2, 3, 3, 2, 3, 2]
 
 	# Half follow the majority
 	y2 = fill(2, N ÷ 2)
