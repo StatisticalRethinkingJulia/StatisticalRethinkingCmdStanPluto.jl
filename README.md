@@ -53,6 +53,8 @@ All chapters of the book are now covered.
 * `notebooks/CausalInference`: PC and FCI algorithm examples using CausalInference.jl.
 * `notebooks/Explorations`: side explorations (conjugate priors, generated quantities).
 
+The SR2 notebooks were checked against the book's R code; where they still differ from the book is listed by chapter in [docs/Todo.md](docs/Todo.md).
+
 Any feedback is appreciated. Please open an issue if you have questions or suggestions.
 
 ## Testing
