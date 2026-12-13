@@ -41,16 +41,7 @@ md" #### Julia code snippet 5.1"
 md" ##### Set page layout for notebook."
 
 # ╔═╡ fbc882d4-18b0-4f08-a1b1-ec4c4f78635d
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(5px, 3%);
-    	padding-right: max(5px, 6%);
-	}
-</style>
-"""
+notebook_layout(left = "max(5px, 3%)", right = "max(5px, 6%)")
 
 # ╔═╡ d65e98dc-fc58-11ea-25e1-9fab97b6125a
 begin
@@ -773,6 +764,21 @@ begin
 	div_df
 end
 
+# ╔═╡ c8555db6-14ff-495e-97cb-62892fc811d7
+md" #### Julia code snippet 5.15 (the `sim` part)"
+
+# ╔═╡ e65a9a28-75d6-41b4-ba6b-43692d2da773
+md" Simulate a divorce rate for each posterior draw and state, as `sim(m5.3)` does: the 89% prediction intervals are wider than those of `mu`, because they include `sigma`."
+
+# ╔═╡ 9a15dd08-27f1-4cdc-b257-d000df6ae4f0
+begin
+	Random.seed!(1)
+	D_sim = rand.(Normal.(res, post5_3s_df.sigma))   # draws x states
+	_, D_PI_lower, D_PI_upper = estimparam(D_sim)
+	DataFrame(L = div_df.L, D = div_df.D, mu_lower = div_df.l, mu_upper = div_df.u,
+		D_PI_lower = D_PI_lower, D_PI_upper = D_PI_upper)
+end
+
 # ╔═╡ 602b0811-f53a-4224-8e1e-8c4971f85472
 md" #### Julia code snippets 5.16 - 5.17"
 
@@ -877,36 +883,6 @@ begin
 	post5_3_As_df = posterior_df(fit5_3_As)
 	ms5_3_As = model_summary(post5_3_As_df, [:a, :bA, :bM, :sigma, :aM, :bAM, :sigma_M])
 end
-
-# ╔═╡ 5ca1a802-f647-4ae2-9abd-8fc2455d5a75
-md" ##### Below cells can be used for the `Overthinking` box in this section of the book."
-
-# ╔═╡ e4aea49a-6f03-47fd-a260-dbb2c9f02aee
-function simulate2(df, coefs, var_seq, coefs_ext)
-  m_sim = simulate2(df, coefs, var_seq)
-  d_sim = zeros(size(df, 1), length(var_seq));
-  for j in 1:size(df, 1)
-    for i in 1:length(var_seq)
-      d = Normal(df[j, coefs[1]] + df[j, coefs[2]] * var_seq[i] +
-        df[j, coefs_ext[1]] * m_sim[j, i], df[j, coefs_ext[2]])
-      d_sim[j, i] = rand(d)
-    end
-  end
-  (m_sim, d_sim)
-end
-
-# ╔═╡ 2f499cb2-cdec-4814-a379-a5d7ce1bf115
-function simulate2(df, coefs, var_seq)
-  m_sim = zeros(size(df, 1), length(var_seq));
-  for j in 1:size(df, 1)
-    for i in 1:length(var_seq)
-      d = Normal(df[j, coefs[1]] + df[j, coefs[2]] * var_seq[i], df[j, coefs[3]])
-      m_sim[j, i] = rand(d)
-    end
-  end
-  m_sim
-end
-
 
 # ╔═╡ c98dbd9b-9b38-446a-8da9-a7d69ea29956
 md" #### Julia code snippet 5.20"
@@ -1100,6 +1076,9 @@ end
 # ╠═611061ef-10f7-43cb-8af9-3227abf43c45
 # ╟─7cc2addc-77d4-4405-9867-3380f3c36d79
 # ╠═0a68e7e4-bf56-454c-9489-f704d56d374c
+# ╟─c8555db6-14ff-495e-97cb-62892fc811d7
+# ╟─e65a9a28-75d6-41b4-ba6b-43692d2da773
+# ╠═9a15dd08-27f1-4cdc-b257-d000df6ae4f0
 # ╟─602b0811-f53a-4224-8e1e-8c4971f85472
 # ╟─c20b9efc-654d-460d-ab08-6776562cc2fc
 # ╠═e9530376-06ac-4e85-8cd1-b8f9f9f6ec1b
@@ -1111,8 +1090,6 @@ end
 # ╠═68ea52fe-c06a-49bc-bede-b68bf4af2e86
 # ╠═0005da9e-5b05-4bf4-9597-d94dcdb38956
 # ╟─5ca1a802-f647-4ae2-9abd-8fc2455d5a75
-# ╠═e4aea49a-6f03-47fd-a260-dbb2c9f02aee
-# ╠═2f499cb2-cdec-4814-a379-a5d7ce1bf115
 # ╟─c98dbd9b-9b38-446a-8da9-a7d69ea29956
 # ╠═2a353988-ea2c-4d82-8ec7-2c7f0c843f19
 # ╟─33242df0-b647-4974-9cac-b5692ce8100e

@@ -384,6 +384,19 @@ generated quantities {
 }
 ";
 
+# ╔═╡ 01b4f7df-11cf-4d4e-815a-d7d7c70e6ccd
+md" PSIS is sensitive to the tails of the draws. R's `PSIS()` of a `quap()` fit uses draws from the normal approximation on the constrained scale; CmdStan's Laplace draws are normal on the unconstrained scale (`log(sigma)`), which gives PSIS values about 1.5 lower. `quap_loglik()` draws as R does, from the mode and covariance of the `quap()` fit."
+
+# ╔═╡ 1469ce83-8716-4377-a400-6e0a9325f221
+# Log likelihood (draws × observations) of `D` for `n` draws of (a, b..., sigma) from the
+# normal approximation of `q`, as rethinking's `PSIS()` of a `quap()` fit
+function quap_loglik(q, X; n = 4000, seed = 1, dist = (mu, sigma) -> Normal(mu, sigma))
+	Random.seed!(seed)
+	P = permutedims(rand(MvNormal(q.mode, Matrix(Symmetric(q.vcov))), n))
+	[logpdf(dist(P[s, 1] + X[i, :]' * P[s, 2:end-1], P[s, end]), D[i])
+		for s in 1:n, i in eachindex(D)]
+end
+
 # ╔═╡ e843543e-6c3f-4e6e-ac83-26d5bae883fd
 begin
 	m5_xs = StanModel("m5.xs", stan5_x)
@@ -391,7 +404,9 @@ begin
 	q5_1s = quap(m5_xs; data = waffle_data(reshape(A, :, 1)), seed = 1)
 	q5_2s = quap(m5_xs; data = waffle_data(reshape(M, :, 1)), seed = 1)
 	q5_3s = quap(m5_xs; data = waffle_data([M A]), seed = 1)
-	ll5_1, ll5_2, ll5_3 = [stan_variable(q.laplace, :log_lik) for q in (q5_1s, q5_2s, q5_3s)]
+	ll5_1 = quap_loglik(q5_1s, reshape(A, :, 1))
+	ll5_2 = quap_loglik(q5_2s, reshape(M, :, 1))
+	ll5_3 = quap_loglik(q5_3s, [M A])
 	model_summary(posterior_df(q5_3s), [:a, Symbol("b.1"), Symbol("b.2"), :sigma])
 end
 
@@ -459,7 +474,7 @@ generated quantities {
 # ╔═╡ 0a7791b2-c5e4-4d98-81dc-dd413482d5ae
 begin
 	q5_3ts = quap(StanModel("m5.3ts", stan5_3t); data = waffle_data([M A]), seed = 1)
-	ll5_3t = stan_variable(q5_3ts.laplace, :log_lik)
+	ll5_3t = quap_loglik(q5_3ts, [M A]; dist = (mu, sigma) -> mu + sigma * TDist(2))
 	pk_qualify(psisloo(ll5_3t)[3])
 end
 
@@ -532,6 +547,8 @@ compare_models("m5.3" => ll5_3, "m5.3t" => ll5_3t; criterion = :PSIS)
 # ╟─5a3f849e-9ab4-4c87-9cae-aa88d6c89fa5
 # ╠═ba1ea908-324b-431e-8262-a42a1b280270
 # ╠═8c52df32-f777-433a-a690-3176be89f035
+# ╟─01b4f7df-11cf-4d4e-815a-d7d7c70e6ccd
+# ╠═1469ce83-8716-4377-a400-6e0a9325f221
 # ╠═e843543e-6c3f-4e6e-ac83-26d5bae883fd
 # ╟─667a96d5-073e-4788-8391-75c0a5cf3452
 # ╠═a71371cc-4b84-4ee9-98c1-509e48d8bfdf
