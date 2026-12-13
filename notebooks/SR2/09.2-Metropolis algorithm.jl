@@ -23,16 +23,7 @@ md" #### Julia code snippet 9.4"
 md" ### 9.2-Metropolis algorithm"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
-html"""
-<style>
-    main {
-        margin: 0 auto;
-        max-width: 3500px;
-        padding-left: max(10px, 5%);
-        padding-right: max(10px, 37%);
-    }
-</style>
-"""
+notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
 
 # ╔═╡ df8d2c37-f2a8-4fea-9a83-c7d37339f870
 let

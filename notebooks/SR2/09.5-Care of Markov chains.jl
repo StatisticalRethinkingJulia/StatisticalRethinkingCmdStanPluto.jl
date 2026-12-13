@@ -23,16 +23,7 @@ md" #### Julia code snippets 9.22 - 9.23"
 md" ### 09.5-Care and feeding of Markov chains"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
-html"""
-<style>
-    main {
-        margin: 0 auto;
-        max-width: 3500px;
-        padding-left: max(10px, 5%);
-        padding-right: max(10px, 37%);
-    }
-</style>
-"""
+notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
 
 # ╔═╡ d84f1487-7eec-4a09-94d5-811449380cf5
 stan9_2 = "
@@ -215,6 +206,100 @@ plot_chains(post9_5s_df, [:alpha, :beta, :sigma])
 # ╔═╡ e4b85093-d7ca-4323-959a-0a4e12769a65
 trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.name .== "alpha", :ESS_bulk][1])
 
+# ╔═╡ 0357d1e0-d0ef-40c5-860e-7fc788dc0386
+md" #### Julia code snippet 9.28"
+
+# ╔═╡ 3f363e0d-c538-4e75-8448-6953937aa1e8
+md" A Cauchy distribution has no mean: its tails are so thick that the chain for `b` makes an occasional huge jump."
+
+# ╔═╡ de5af942-5c3f-4e28-a459-86244e8a105e
+stan9_cauchy = "
+parameters {
+	real a;
+	real b;
+}
+model {
+	a ~ normal(0, 1);
+	b ~ cauchy(0, 1);
+}";
+
+# ╔═╡ 1c3da6a0-5b21-4f00-8044-0a6c1d6c88a5
+begin
+	fit9_cauchy = stan(StanModel("m9.cauchy", stan9_cauchy), Sample(); num_chains = 1, seed = 1)
+	post9_cauchy_df = posterior_df(fit9_cauchy)
+	describe(post9_cauchy_df[:, [:a, :b]])
+end
+
+# ╔═╡ 2142c3f0-fba4-4cc0-a299-9f52128ee389
+plot_chains(post9_cauchy_df, [:a, :b]; no_of_chains = 1)
+
+# ╔═╡ 710e2e64-e7ab-414b-986a-6e80503972e9
+md" #### Julia code snippets 9.29 - 9.30"
+
+# ╔═╡ 1c4cf67f-3835-4642-a08a-eb6fea16a7c6
+md" The leg length data of chapter 6 (snippet 6.1, simulated with Julia's random numbers). With both legs in the model, `bl` and `br` are only identified through their sum. In m5.8s2 `br` must be positive: cutting off the negative values of `br` also cuts off the large positive values of `bl`, because only their sum is identified."
+
+# ╔═╡ 6bb7b2cf-c59b-4fc0-8274-ef84eb8626c3
+begin
+	Random.seed!(909)
+	legs = let N = 100
+		height = rand(Normal(10, 2), N)
+		leg_prop = rand(Uniform(0.4, 0.5), N)
+		leg_left = leg_prop .* height .+ rand(Normal(0, 0.02), N)
+		leg_right = leg_prop .* height .+ rand(Normal(0, 0.02), N)
+		DataFrame(; height, leg_left, leg_right)
+	end
+	data_legs = (N = nrow(legs), height = legs.height, leg_left = legs.leg_left, leg_right = legs.leg_right)
+end;
+
+# ╔═╡ 1f4bf89a-3bc7-4ad6-91ab-a6218887264c
+stan5_8s = "
+data {
+	int N;
+	vector[N] height;
+	vector[N] leg_left;
+	vector[N] leg_right;
+}
+parameters {
+	real a;
+	real bl;
+	real br;
+	real<lower=0> sigma;
+}
+model {
+	a ~ normal(10, 100);
+	bl ~ normal(2, 10);
+	br ~ normal(2, 10);
+	sigma ~ exponential(1);
+	height ~ normal(a + bl * leg_left + br * leg_right, sigma);
+}";
+
+# ╔═╡ 43a811e1-5c5e-4e81-95c5-d39fc9fdb169
+# m5.8s2: the same model with `br` constrained to be positive
+stan5_8s2 = replace(stan5_8s, "real br;" => "real<lower=0> br;");
+
+# ╔═╡ 2e4c372d-1ff6-4ec3-8b8b-4cf009c97b40
+begin
+	init_legs = (a = 10.0, bl = 0.0, br = 0.1, sigma = 1.0)
+	fit5_8s = stan(StanModel("m5.8s", stan5_8s), Sample(); data = data_legs, init = init_legs, seed = 1)
+	fit5_8s2 = stan(StanModel("m5.8s2", stan5_8s2), Sample(); data = data_legs, init = init_legs, seed = 1)
+	post5_8s_df = posterior_df(fit5_8s)
+	post5_8s2_df = posterior_df(fit5_8s2)
+	[model_summary(post5_8s_df, [:a, :bl, :br, :sigma]), model_summary(post5_8s2_df, [:a, :bl, :br, :sigma])]
+end
+
+# ╔═╡ e8748112-ecbc-45b5-bf0a-720e12645994
+let
+	f = Figure(; size = default_figure_resolution)
+	for (i, par) in enumerate([:bl, :br])
+		ax = Axis(f[1, i]; title = String(par), xlabel = "value", ylabel = "density")
+		density!(ax, post5_8s_df[:, par]; color = (:darkblue, 0.4), label = "m5.8s")
+		density!(ax, post5_8s2_df[:, par]; color = (:darkred, 0.4), label = "m5.8s2 (br > 0)")
+		i == 1 && axislegend(ax)
+	end
+	f
+end
+
 # ╔═╡ Cell order:
 # ╟─4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 # ╠═2409c72b-cbcc-467f-9e81-23d83d2b703a
@@ -250,3 +335,15 @@ trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.name .== "alpha", :ESS_bul
 # ╠═4bfb188a-486c-42b8-9d47-d9eebdcb1e3d
 # ╠═213010f0-aaa7-423a-bcff-4dfe6bbc34cd
 # ╠═e4b85093-d7ca-4323-959a-0a4e12769a65
+# ╟─0357d1e0-d0ef-40c5-860e-7fc788dc0386
+# ╟─3f363e0d-c538-4e75-8448-6953937aa1e8
+# ╠═de5af942-5c3f-4e28-a459-86244e8a105e
+# ╠═1c3da6a0-5b21-4f00-8044-0a6c1d6c88a5
+# ╠═2142c3f0-fba4-4cc0-a299-9f52128ee389
+# ╟─710e2e64-e7ab-414b-986a-6e80503972e9
+# ╟─1c4cf67f-3835-4642-a08a-eb6fea16a7c6
+# ╠═6bb7b2cf-c59b-4fc0-8274-ef84eb8626c3
+# ╠═1f4bf89a-3bc7-4ad6-91ab-a6218887264c
+# ╠═43a811e1-5c5e-4e81-95c5-d39fc9fdb169
+# ╠═2e4c372d-1ff6-4ec3-8b8b-4cf009c97b40
+# ╠═e8748112-ecbc-45b5-bf0a-720e12645994

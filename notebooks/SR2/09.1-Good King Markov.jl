@@ -20,16 +20,7 @@ end
 md" #### Julia code snippet 9.1"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
-html"""
-<style>
-    main {
-        margin: 0 auto;
-        max-width: 3500px;
-        padding-left: max(10px, 5%);
-        padding-right: max(10px, 37%);
-    }
-</style>
-"""
+notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
 
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 09.1-Good King Markov.jl"
