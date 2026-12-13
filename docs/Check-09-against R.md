@@ -18,4 +18,4 @@ Notes on the R run:
 
 m9.3 and m9.4 used other priors than the book; they are fixed. The data of 9.25 and of the legs are simulated, so those estimates differ a little.
 
-Figures 9.2 (King Markov), 9.3 (concentration of measure), 9.4 - 9.6 (HMC paths, 11 and 28 leapfrog steps), 9.9 (trace plots) and 9.10 (trank plots) show the same as the book. The pair plot of m9.1 (9.19) uses the support package's `pairplot`, which draws scatter plots on the diagonal where R draws densities.
+Figures 9.2 (King Markov), 9.3 (concentration of measure), 9.4 - 9.6 (HMC paths, 11 and 28 leapfrog steps), 9.9 (trace plots) and 9.10 (trank plots) show the same as the book. So does the pair plot of m9.1 (9.19): the support package's `pairplot` now draws it as rethinking's `pairs()`, with the densities on the diagonal, 200 draws above it and the correlations below it (a.1 and b.1: 0.19, as in R).
