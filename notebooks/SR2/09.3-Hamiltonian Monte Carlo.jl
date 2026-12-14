@@ -111,7 +111,7 @@ function hmc(x, y, u, ugrad, eps, L, current_q)
 
     # Full step for momentum,, except for last step
     if i !== L
-      v - u(q, x, y)
+      v = u(q, x, y)
       g = ugrad(q, x, y)
       p -= eps .* g
       ptraj[i+1, :] = p
@@ -142,7 +142,7 @@ function hmc(x, y, u, ugrad, eps, L, current_q)
   # Return either position at the end or initial position
   local accept = 0
   local new_q
-  if rand(Uniform(0, 1)) < exp(dH)
+  if rand(Uniform(0, 1)) < exp(-dH)
     new_q = q # Accept
     accept = 1
   else

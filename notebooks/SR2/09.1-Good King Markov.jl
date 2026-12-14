@@ -39,7 +39,7 @@ function metropolis(num_weeks = Int(1e2), current = 10)
         positions[i] = current
         # Flip a coin to generate proposal.
         proposal = current + sample(-1:2:1)
-        proposal = proposal < 1 ? 10 : proposal > 10 ? 10 : proposal
+        proposal = proposal < 1 ? 10 : proposal > 10 ? 1 : proposal
         # Moving?
         prop_move = proposal / current
         current = rand(Uniform(0, 1), 1)[1] < prop_move ? proposal : current
