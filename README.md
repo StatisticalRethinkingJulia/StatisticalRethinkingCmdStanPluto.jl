@@ -15,11 +15,10 @@ The notebooks need:
 * Julia 1.11 or later.
 * A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-1. Clone this project and StatisticalRethinkingCmdStanPlutoSupport.jl into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
+1. Clone this project into `~/.julia/dev` and install its dependencies, including the registered [StatisticalRethinkingCmdStanPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl):
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl.git StatisticalRethinkingCmdStanPlutoSupport
 $ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
 $ cd StatisticalRethinkingCmdStanPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -40,6 +39,17 @@ julia> Pluto.run()
 ## Using Pluto's package management (or not!)
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
+
+To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl.git StatisticalRethinkingCmdStanPlutoSupport
+$ cd StatisticalRethinkingCmdStanPluto
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingCmdStanPlutoSupport")'
+```
+
+`Pkg.free("StatisticalRethinkingCmdStanPlutoSupport")` goes back to the registered version.
 
 ## Usage details
 
