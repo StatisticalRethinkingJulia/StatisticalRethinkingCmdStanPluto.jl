@@ -12,7 +12,8 @@ The book's Stan code (11.56, 11.59, rethinking's `Boxes_model` in 16.7) uses the
 
 ## Open issues
 
-- [ ] Register StatisticalRethinkingCmdStanPlutoSupport 0.2.1 after 0.1.0 (JuliaRegistries/General#180021) is merged. #180011, the earlier request from the old repository location, is still open and should be closed.
+- [x] StatisticalRethinkingCmdStanPlutoSupport 0.1.0 is registered (JuliaRegistries/General#180021, merged 14 December 2026). #180011, the earlier request from the old repository location, is closed.
+- [ ] Register StatisticalRethinkingCmdStanPlutoSupport 0.2.1: requested in JuliaRegistries/General#180493, with release notes for the breaking changes to `simulate()`. AutoMerge flagged the skip from 0.1.0 to 0.2.1; it was approved with `[merge approved]`, and the registration waits to be merged. TagBot then tags v0.2.1.
 
 ## Chapter 2: Small Worlds and Large Worlds
 
