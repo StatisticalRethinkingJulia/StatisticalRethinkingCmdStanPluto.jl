@@ -20,7 +20,6 @@ begin
 
 	# Support functions, data and CmdStan.jl
 	using StatisticalRethinkingCmdStanPlutoSupport
-	using StatisticalRethinkingCmdStanPlutoSupport: scale!   # Makie also exports a scale!
 end
 
 # ╔═╡ 48df2a12-f043-426d-b06b-ed013365df02
