@@ -43,9 +43,6 @@ StatisticalRethinkingCmdStanPlutoSupport = "9a8b033f-cf1d-46d3-8925-5a4ed6701f3b
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsFuns = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
 
-[sources]
-StatisticalRethinkingCmdStanPlutoSupport = {path = "../StatisticalRethinkingCmdStanPlutoSupport"}
-
 [compat]
 StatisticalRethinking = "6"
 StatisticalRethinkingCmdStanPlutoSupport = "0.3"
