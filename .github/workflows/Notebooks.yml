@@ -25,7 +25,8 @@ jobs:
     env:
       CMDSTAN: ${{ github.workspace }}/.cmdstan/cmdstan-${{ matrix.cmdstan }}
       # test/runtests.jl writes one log per notebook under mktempdir()
-      TMPDIR: ${{ github.workspace }}/.nblogs
+      # (not a hidden folder: upload-artifact skips those)
+      TMPDIR: ${{ github.workspace }}/nblogs
       SRP_NTASKS: '4'
     steps:
       - uses: actions/checkout@v7
@@ -57,6 +58,11 @@ jobs:
         with:
           version: ${{ matrix.version }}
       - uses: julia-actions/cache@v3
+      # The notebooks activate ~/.julia/dev/StatisticalRethinkingCmdStanPluto.
+      - name: Link the checkout where the notebooks look for it
+        run: |
+          mkdir -p ~/.julia/dev
+          ln -sfn "$GITHUB_WORKSPACE" ~/.julia/dev/StatisticalRethinkingCmdStanPluto
       - name: Instantiate the project
         run: |
           mkdir -p "$TMPDIR"
