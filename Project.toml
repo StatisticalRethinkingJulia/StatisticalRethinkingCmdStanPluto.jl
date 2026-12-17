@@ -46,4 +46,5 @@ StatsFuns = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
 [compat]
 StatisticalRethinking = "6"
 StatisticalRethinkingCmdStanPlutoSupport = "0.3"
+StatsFuns = "2"
 julia = "1.11"
