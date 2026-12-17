@@ -55,7 +55,7 @@ $ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingC
 
 ## Usage details
 
-The "rethinking" data files the notebooks use are stored in StatisticalRethinkingCmdStanPlutoSupport and can be accessed via `sr_datadir(...)`. See `notebooks/SR2/00-Preface.jl` for an example.
+The "rethinking" data files the notebooks use are stored in [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and can be accessed via `sr_datadir(...)`, which StatisticalRethinkingCmdStanPlutoSupport re-exports. See `notebooks/SR2/00-Preface.jl` for an example.
 
 ## Notebooks
 
