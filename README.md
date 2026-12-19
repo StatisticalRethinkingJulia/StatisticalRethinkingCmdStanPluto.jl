@@ -77,7 +77,7 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 $ julia --project=. test/runtests.jl
 ```
 
-`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4) and `SRP_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour.
+`SRP_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be separated by commas, e.g. `SR2/14,SR2/15`; no match is an error), `SRP_NTASKS` (notebooks run at once, default 4) and `SRP_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour.
 
 ## Acknowledgements
 

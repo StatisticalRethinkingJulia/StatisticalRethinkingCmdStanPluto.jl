@@ -9,7 +9,9 @@ using Test
 # interactive (`@bind`) behaviour.
 #
 # Environment variables:
-#   SRP_NOTEBOOKS  only run notebooks whose path contains this text
+#   SRP_NOTEBOOKS  only run notebooks whose path contains this text; several texts can be
+#                  given, separated by commas (e.g. "SR2/14,SR2/15,SR2/16"); it is an error
+#                  if no notebook matches
 #   SRP_NTASKS     number of notebooks run at once (default 4)
 #   SRP_TIMEOUT    seconds allowed per notebook (default 1200)
 
@@ -17,7 +19,7 @@ const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
 const LOG_DIR = mktempdir()
 
-const FILTER = get(ENV, "SRP_NOTEBOOKS", "")
+const FILTERS = filter(!isempty, strip.(split(get(ENV, "SRP_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "SRP_NTASKS", "4"))
 const TIMEOUT = parse(Int, get(ENV, "SRP_TIMEOUT", "1200"))
 
@@ -27,7 +29,8 @@ function find_notebooks(dir)
         endswith(name, ".jl") || continue
         path = joinpath(root, name)
         occursin("### A Pluto.jl notebook ###", read(path, String)) || continue
-        occursin(FILTER, relpath(path, dir)) && push!(files, path)
+        selected = isempty(FILTERS) || any(f -> occursin(f, relpath(path, dir)), FILTERS)
+        selected && push!(files, path)
     end
     return sort(files)
 end
@@ -53,6 +56,8 @@ function run_notebook(path)
 end
 
 notebooks = find_notebooks(NOTEBOOK_DIR)
+isempty(notebooks) &&
+    error("No notebooks to run: SRP_NOTEBOOKS = \"$(get(ENV, "SRP_NOTEBOOKS", ""))\" matches nothing in $NOTEBOOK_DIR.")
 println("Running $(length(notebooks)) notebooks, $NTASKS at a time (logs in $LOG_DIR).")
 
 results = asyncmap(run_notebook, notebooks; ntasks = NTASKS)
