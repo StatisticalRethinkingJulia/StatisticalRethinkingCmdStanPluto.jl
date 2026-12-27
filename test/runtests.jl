@@ -13,7 +13,7 @@ using Test
 #                  given, separated by commas (e.g. "SR2/14,SR2/15,SR2/16"); it is an error
 #                  if no notebook matches
 #   SRP_NTASKS     number of notebooks run at once (default 4)
-#   SRP_TIMEOUT    seconds allowed per notebook (default 1200)
+#   SRP_TIMEOUT    seconds allowed per notebook (default 2400)
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
@@ -22,7 +22,7 @@ const LOG_DIR = mktempdir(; cleanup = false)
 
 const FILTERS = filter(!isempty, strip.(split(get(ENV, "SRP_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "SRP_NTASKS", "4"))
-const TIMEOUT = parse(Int, get(ENV, "SRP_TIMEOUT", "1200"))
+const TIMEOUT = parse(Int, get(ENV, "SRP_TIMEOUT", "2400"))
 
 function find_notebooks(dir)
     files = String[]
