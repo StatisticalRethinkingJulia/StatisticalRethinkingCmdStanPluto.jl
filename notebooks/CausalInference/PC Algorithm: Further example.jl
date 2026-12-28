@@ -63,14 +63,14 @@ let
 	df
 end
 
+# ╔═╡ 0ef59054-afd5-443b-a1c9-914798c98017
+g_dot_str="DiGraph dag_1 {x->v; v->z; x->w; w->z; z->s;}";
+
 # ╔═╡ 4b75351b-c1d9-47b7-97c1-49eb90ea5fb1
 @time dag_1 = create_pcalg_gauss_dag("dag_2", df, g_dot_str; p=0.025);
 
 # ╔═╡ 66fae38a-f622-444f-bfce-2c52d336bfdb
 gvplot(dag_1)
-
-# ╔═╡ 0ef59054-afd5-443b-a1c9-914798c98017
-g_dot_str="DiGraph dag_1 {x->v; v->z; x->w; w->z; z->s;}";
 
 # ╔═╡ 6bbfe4cb-f7e1-4503-a386-092882a1a49c
 @time dag_2 = create_fci_dag("dag_1", df, g_dot_str);
