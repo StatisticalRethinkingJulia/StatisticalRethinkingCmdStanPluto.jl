@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.35
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -16,14 +16,14 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
-# ╔═╡ 58edee8e-fe53-47fc-9bcf-17892f419423
-md" #### Julia code snippet 9.11"
-
 # ╔═╡ 61cca41a-cbae-11ec-2d57-a927f7018fca
 md" ## Chapter 9.4: Easy HMC: Stan"
 
 # ╔═╡ 88173221-7c74-479d-b838-34c9cb610c35
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
+
+# ╔═╡ 58edee8e-fe53-47fc-9bcf-17892f419423
+md" #### Julia code snippet 9.11"
 
 # ╔═╡ 8d545ec8-0389-4c81-8a0d-653d35667b92
 begin

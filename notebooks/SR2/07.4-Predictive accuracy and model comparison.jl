@@ -1,14 +1,8 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ 7acf1b33-5779-498a-b2f0-f1746a699784
-md" ## 7.4 - Predicting predictive accuracy and 7.5 - Model comparison."
-
-# ╔═╡ 3b79d14f-e3d0-4705-b8fe-39f65c472b5e
-md" ##### Used packages in this notebook."
 
 # ╔═╡ 4cad09ca-3ebb-4b47-8c43-28e7cae1f9ad
 using Pkg
@@ -25,6 +19,12 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 	import StatsFuns: logsumexp
 end
+
+# ╔═╡ 7acf1b33-5779-498a-b2f0-f1746a699784
+md" ## 7.4 - Predicting predictive accuracy and 7.5 - Model comparison."
+
+# ╔═╡ 3b79d14f-e3d0-4705-b8fe-39f65c472b5e
+md" ##### Used packages in this notebook."
 
 # ╔═╡ 1c125173-d4a9-48f3-aad1-a2bc2b1cf6d2
 md" ##### Set page layout for notebook."

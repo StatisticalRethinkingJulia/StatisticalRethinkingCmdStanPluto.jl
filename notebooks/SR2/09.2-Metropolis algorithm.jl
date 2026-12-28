@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -16,14 +16,14 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
-# ╔═╡ 46723f3a-ffb3-4619-99c3-6aeea39f0859
-md" #### Julia code snippet 9.4"
-
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 9.2-Metropolis algorithm"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
+
+# ╔═╡ 46723f3a-ffb3-4619-99c3-6aeea39f0859
+md" #### Julia code snippet 9.4"
 
 # ╔═╡ df8d2c37-f2a8-4fea-9a83-c7d37339f870
 let

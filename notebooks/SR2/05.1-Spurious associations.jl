@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -1089,7 +1089,6 @@ end
 # ╠═d6e3deba-5c57-4b8b-bfa4-c81fccd2aa9c
 # ╠═68ea52fe-c06a-49bc-bede-b68bf4af2e86
 # ╠═0005da9e-5b05-4bf4-9597-d94dcdb38956
-# ╟─5ca1a802-f647-4ae2-9abd-8fc2455d5a75
 # ╟─c98dbd9b-9b38-446a-8da9-a7d69ea29956
 # ╠═2a353988-ea2c-4d82-8ec7-2c7f0c843f19
 # ╟─33242df0-b647-4974-9cac-b5692ce8100e

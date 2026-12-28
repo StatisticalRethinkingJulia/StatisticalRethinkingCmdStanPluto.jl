@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -16,14 +16,14 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
-# ╔═╡ e61d7b8e-1471-414f-a491-ecc8c103a6ad
-md" #### Julia code snippets 9.22 - 9.23"
-
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 09.5-Care and feeding of Markov chains"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
+
+# ╔═╡ e61d7b8e-1471-414f-a491-ecc8c103a6ad
+md" #### Julia code snippets 9.22 - 9.23"
 
 # ╔═╡ d84f1487-7eec-4a09-94d5-811449380cf5
 stan9_2 = "

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.35
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -16,14 +16,14 @@ begin
     using StatisticalRethinkingCmdStanPlutoSupport
 end
 
-# ╔═╡ ff38b92a-0e12-4844-9572-d9592cd44e41
-md" #### Test data (end of Julia code snippet 9.6)"
-
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
 md" ### 9.3-Hamiltonian Monte Carlo"
 
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
+
+# ╔═╡ ff38b92a-0e12-4844-9572-d9592cd44e41
+md" #### Test data (end of Julia code snippet 9.6)"
 
 # ╔═╡ 036457b2-4046-4379-bfbc-2e56b562bd54
 begin
