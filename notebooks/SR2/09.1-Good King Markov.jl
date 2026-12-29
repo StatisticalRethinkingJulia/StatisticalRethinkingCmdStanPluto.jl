@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -16,9 +16,6 @@ begin
 	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
-# ╔═╡ 51b849ca-1544-4e3d-886c-7dfb5c79f478
-md" #### Julia code snippet 9.1"
-
 # ╔═╡ 2409c72b-cbcc-467f-9e81-23d83d2b703a
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 37%)")
 
@@ -30,6 +27,9 @@ md"
 !!! note
 
 This notebooks uses CairoMakie for graphics."
+
+# ╔═╡ 51b849ca-1544-4e3d-886c-7dfb5c79f478
+md" #### Julia code snippet 9.1"
 
 # ╔═╡ 47a54aeb-769c-4cd9-b1ef-e4b0b92946b6
 function metropolis(num_weeks = Int(1e2), current = 10)

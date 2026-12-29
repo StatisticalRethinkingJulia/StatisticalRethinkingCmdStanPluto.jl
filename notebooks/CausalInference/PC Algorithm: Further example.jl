@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.27
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -43,6 +43,9 @@ html"""
 	}
 </style>
 """
+
+# ╔═╡ 05a6a581-ff55-4eb1-a642-1a84b229c6d2
+versioninfo()
 
 # ╔═╡ 261cca70-a6dd-4bed-b2f2-8667534d0ceb
 let
@@ -95,9 +98,6 @@ dsep(dag_1, :x, :s, [:z], verbose=true)
 
 # ╔═╡ 6d999053-3612-4e8d-b2f2-2ddf3eae5630
 dsep(dag_1, :x, :z, [:v, :w], verbose=true)
-
-# ╔═╡ 05a6a581-ff55-4eb1-a642-1a84b229c6d2
-versioninfo()
 
 # ╔═╡ Cell order:
 # ╟─ad08dd09-222a-4071-92d4-38deebaf2e82
