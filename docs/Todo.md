@@ -6,7 +6,7 @@ Most remaining differences come from three sources:
 
 * **Sampling instead of `quap()`.** Many notebooks sample with Stan where the book uses `quap()`. Coefficients agree within a fraction of their sd. `sigma` comes out a little larger in Julia: its posterior is skewed to the right, and the mean lies above the mode.
 * **Simulated data.** Julia's random numbers are not R's. Where the book seeds a simulation (`set.seed`), most notebooks now use R's data, copied in as numbers, with the Julia simulation kept as a comment. Unseeded simulations differ from the book's; only the conclusions carry over.
-* **R packages not installed.** dagitty, gtools, ellipse and ape were not installed, so the R side of 5.7 - 5.9, 5.44, 6.18 - 6.19, 6.29 - 6.31, 12.32 - 12.33, 14.9, 14.15, 14.17, 14.29, 14.34 and 14.47 - 14.54 was not run.
+* **R packages not installed.** dagitty, gtools and ellipse were not installed, so the R side of 5.7 - 5.9, 5.44, 6.18 - 6.19, 6.29 - 6.31, 12.32 - 12.33, 14.9, 14.15, 14.17, 14.29 and 14.34 was not run. 14.47 - 14.53 need ape and were run later, in a separate session (see chapter 14).
 
 The book's Stan code (11.56, 11.59, rethinking's `Boxes_model` in 16.7) uses the old array syntax (`int y[N];`), which CmdStan 2.33 and later reject; it was run in R as `array[N] int y;`.
 
@@ -387,13 +387,16 @@ Figures 13.1 (13.5), 13.2 (13.6), 13.3 (13.18), the coefficients of m13.4 (13.22
 | m14.7 Rho_gr[1,2] | -0.41 | -0.40 |
 | m14.7 Rho_d[1,2], sigma_d | 0.88, 1.10 | 0.88, 1.10 |
 | m14.9 bG, bM | 0.12, 0.89 | 0.12, 0.89 |
+| m14.10 a, bG, bM, sigma_sq | -0.19, -0.01, 0.70, 0.16 | -0.19, -0.01, 0.70, 0.16 |
+| m14.11 a, bG, bM | -0.07, 0.05, 0.83 | -0.07, 0.05, 0.83 |
+| m14.11 etasq, rhosq | 0.035, 2.81 | 0.035, 2.79 |
 
-- [ ] The phylogenetic regressions m14.10 and m14.11 (14.47 - 14.54) were not checked: they need the R package ape.
+- [x] The phylogenetic regressions m14.10 and m14.11 (14.47 - 14.53) were run in R 4.5.3 with ape 5.8.1, rethinking 2.46 and CmdStan 2.40, and agree with the notebook. The covariance and distance matrices that the notebook builds from `Primates301_tree.csv` equal ape's `vcv()` and `cophenetic()` for the 151 species, up to rounding. 14.54 was not run: it uses `sa`, `sb` and `rho`, which the book does not define.
 - [x] 14.7 and 14.10: the cafés and their waiting times were simulated with Julia's random numbers; the notebook now uses R's (`set.seed(5)`, `set.seed(22)`).
 - [x] 14.23: the same for the instrumental-variable data (`set.seed(73)`).
 - [x] 14.27 and 14.28: the second simulation used `Random.seed!(74)`; the notebook now uses R's 14.28 data.
 
-Figures 14.2 (14.9), 14.3 (14.11 - 14.13), 14.4 (14.14 - 14.17), 14.7 (14.22), 14.8 (14.34, 14.36), 14.10 (14.38), 14.11 (14.41) and 14.12 (14.44, 14.45) show the same as the book.
+Figures 14.2 (14.9), 14.3 (14.11 - 14.13), 14.4 (14.14 - 14.17), 14.7 (14.22), 14.8 (14.34, 14.36), 14.10 (14.38), 14.11 (14.41) and 14.12 (14.44, 14.45) show the same as the book. The plots of 14.47, 14.50 and 14.53 show the same as R's; the tree of 14.47 is drawn in the opposite direction.
 
 ## Chapter 15: Missing Data and Other Opportunities
 
