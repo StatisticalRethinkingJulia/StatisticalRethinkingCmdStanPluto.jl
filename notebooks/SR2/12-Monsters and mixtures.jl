@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Project support libraries
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 5b88f6b8-dfd0-417b-ac5d-76dc146879a4

@@ -32,7 +32,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end;
 
 # ╔═╡ f700b150-8382-44af-893e-1cbd7d97610d

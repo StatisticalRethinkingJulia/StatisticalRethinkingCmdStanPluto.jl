@@ -13,7 +13,7 @@ Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 # ╔═╡ a9d9fd82-5466-42e8-bb5a-204a2e706462
 begin
 	using CairoMakie
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 61cca41a-cbae-11ec-2d57-a927f7018fca

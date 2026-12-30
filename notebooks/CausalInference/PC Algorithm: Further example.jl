@@ -26,7 +26,7 @@ begin
 	# Stan specific
 
 	# Project support functions
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ ad08dd09-222a-4071-92d4-38deebaf2e82

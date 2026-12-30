@@ -19,7 +19,7 @@ begin
 	import CausalInference
 
 	# Project support libraries
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 35491dba-2e51-4c56-ab30-6d58df4184cb

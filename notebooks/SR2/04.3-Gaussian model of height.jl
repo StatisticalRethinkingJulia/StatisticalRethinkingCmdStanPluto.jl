@@ -23,7 +23,7 @@ begin
 	using MonteCarloMeasurements: Particles
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 00d5774b-5ef0-4d01-b21d-1749beec466a

@@ -21,7 +21,7 @@ begin
 	using CairoMakie
     
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 4f6b072d-075d-4939-aae6-c7fb4bcd3ef3

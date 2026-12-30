@@ -17,7 +17,7 @@ begin
     using LaTeXStrings
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 4e70810c-ff28-41f3-a8e5-44ba1856f58c
