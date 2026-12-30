@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Project support libraries
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7
@@ -269,7 +269,7 @@ lppd_res[1, :]
 md"
 !!! note
 
-	Take a look at these runs using `psisloo()` from StatisticalRethinkingCmdStanPlutoSupport, which uses PSIS.jl. This is explained later in chapter 7.
+	Take a look at these runs using `psisloo()` from StatisticalRethinking.jl, which uses PSIS.jl. This is explained later in chapter 7.
 "
 
 # ╔═╡ 6466752e-754d-4ea3-b6d0-8b9a4a7936d8
@@ -379,7 +379,7 @@ model {
 end;
 
 # ╔═╡ ef9f93c1-6636-4882-bfa9-e3293049adb1
-# Same simulation as `sim_train_test` in StatisticalRethinkingCmdStanPlutoSupport, but it also
+# Same simulation as `sim_train_test` in StatisticalRethinking.jl, but it also
 # returns the outcomes of the test set: (y_train, x_train, y_test, x_test).
 function sim_train_test_split(; N=20, K=5, rho=[0.15, -0.4])
     n_dim = max(1 + length(rho), K + 1)
@@ -451,7 +451,7 @@ begin
 	fit7_9s = stan(m7_9s, Sample(); data)
 	begin
 
-		# use `logprob()` from StatisticalRethinkingCmdStanPlutoSupport
+		# use `logprob()` from StatisticalRethinking.jl
 
 		post7_9s_df = posterior_df(fit7_9s)
 		lp_train = logprob(post7_9s_df, x_train, y, data.K)

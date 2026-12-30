@@ -17,7 +17,7 @@ begin
 	
 	using CairoMakie
 	
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 0df948dd-785b-4807-b995-edc3405b1e9e

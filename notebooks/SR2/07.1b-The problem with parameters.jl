@@ -27,7 +27,7 @@ begin
 	using SplitApplyCombine
 	
 	# Project support libraries
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7

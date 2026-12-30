@@ -16,7 +16,7 @@ begin
 	using CausalInference
 	using CairoMakie
 	using GraphViz
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end
 
 # ╔═╡ 94e13475-839a-4034-b7ce-5562eef89b97

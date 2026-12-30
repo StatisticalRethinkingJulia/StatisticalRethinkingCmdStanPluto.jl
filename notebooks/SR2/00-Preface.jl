@@ -21,7 +21,7 @@ begin
 	using Markdown
 	using InteractiveUtils
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingCmdStanPlutoSupport
+	using StatisticalRethinking, CmdStan
 end;
 
 # ╔═╡ 8d89b043-42d4-4724-b1b5-613bb218c435
